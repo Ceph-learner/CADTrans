@@ -1,0 +1,275 @@
+/* Keep the native caption and its exit button clear, even at 125% display scale. */
+:root{--panel-top:8px}
+html body :is(#wiz,#setp,#modal).on{padding:var(--panel-top) 8px 8px}
+:is(#wiz,#setp,#modal) [data-panel],dialog.cad-paste[open][data-panel]{
+  box-sizing:border-box;container:panel / inline-size;isolation:isolate;
+  max-width:calc(100vw - 16px)!important;
+  max-height:calc(100dvh - var(--panel-top) - 8px)!important;
+  outline:1px solid color-mix(in srgb,var(--mute) 24%,transparent);
+  outline-offset:-1px;
+}
+:is(#wiz,#setp,#modal) [data-panel]{position:relative}
+dialog.cad-paste[open][data-panel]{position:fixed;inset:var(--panel-top) 8px 8px;overflow:hidden}
+[data-panel][data-panel-fixed]{
+  position:fixed!important;inset:var(--panel-y) auto auto var(--panel-x)!important;
+  margin:0!important;width:var(--panel-w)!important;height:var(--panel-h)!important;
+  animation:none!important;
+}
+[data-panel-drag]{
+  cursor:move;touch-action:none;user-select:none;flex:none;
+  app-region:no-drag;-webkit-app-region:no-drag
+}
+[data-panel-drag] img{-webkit-user-drag:none}
+[data-panel-max]:not([data-panel-wide]) [data-panel-drag]{cursor:default}
+[data-panel] [data-resize]:focus-visible,[data-panel] [data-panel-split]:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+.panel-heading{display:flex;min-width:0;align-items:center;justify-content:space-between;gap:8px}
+.panel-heading h3{flex:1 1 auto!important;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#modal .dlg{overflow:hidden}
+#modal .dlg>.row,#modal .dlg>.review-draft-actions{flex:none}
+#modal .dlg:not([data-panel]) .panel-heading h3,.panel-heading h2{white-space:normal;overflow-wrap:anywhere}
+#modal .dlg[data-panel]{min-height:min(178px,calc(100dvh - var(--panel-top) - 8px));padding-inline:max(20px,min(2vw,22px))}
+/* Keep corner grips out of the actual close/confirm hit targets. */
+[data-panel]>:is([data-panel-drag],.wzf,.pBar,.review-draft-actions,.row) button{position:relative;z-index:9}
+#modal .dlg[data-panel]>:is(.row,.review-draft-actions){padding-inline-end:5px}
+#wiz .wz .wzf,dialog.cad-paste[data-panel] .pBar{padding-inline-end:26px}
+[data-theme=dark] [data-panel]{color-scheme:dark}
+[data-panel] :is(.panel-content,.wzb,.sbd,.pBody,.tl,.glist,.shelf-scroll,.pTask,[data-p=work],#task-files,pre){
+  scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--mute) 48%,transparent) transparent
+}
+.panel-content{display:flex;flex:1 1 auto;flex-direction:column;gap:inherit;min-width:0;min-height:0;overflow:auto;overscroll-behavior:contain}
+.panel-content>*{flex:none;min-width:0}
+.panel-content :is(.glist,#task-files,#logpre,pre,.shelf-scroll,.ulist,.copy-fallback){
+  flex:1 1 auto;overflow:auto;overscroll-behavior:contain
+}
+#modal [data-panel-fixed] .panel-content>:is(.glist,#task-files,#logpre,pre,.shelf-scroll,.ulist,.copy-fallback){
+  max-height:none;min-height:54px
+}
+#modal [data-panel]>.row,#modal [data-panel]>.review-draft-actions{flex:none;flex-wrap:wrap}
+#modal [data-panel] .panel-content :is(input,select,textarea){max-width:100%}
+#modal [data-panel=keywords] .panel-content>div:first-child{flex-wrap:wrap}
+#modal [data-panel=glossary] .glist{flex-basis:280px}
+#modal [data-panel=keywords] .glist{flex-basis:245px}
+#modal [data-panel] :is(.glist,#task-files,#logpre){min-height:min(88px,18vh)}
+#drawer[data-panel] .dh{flex-wrap:nowrap;gap:6px;padding:12px 16px;border-bottom:0}
+#drawer .history-actions{display:flex;gap:8px;align-items:center;padding:0 16px 12px;border-bottom:1px solid var(--line)}
+#drawer .history-actions .btn{justify-content:center}
+#drawer .history-actions [data-act=newjob]{flex:1}
+/* Leave the scroll thumb outside the resize strip at the right edge. */
+#drawer[data-panel] .tl,.sheet[data-panel] .sbd,.wz[data-panel] .wzb,
+dialog.cad-paste[data-panel] .pBody{border-right:5px solid transparent}
+#drawer[data-panel] .tl{min-height:0}
+#drawer[data-panel] .tj{overflow-wrap:anywhere}
+#drawer[data-panel] .dh>div{margin-left:auto}
+#drawer[data-panel] .dh button{white-space:nowrap}
+
+/* Resize targets stay clear of the title buttons and scrollbars. */
+[data-resize],[data-panel-split]{
+  display:block;position:absolute;z-index:8;touch-action:none;user-select:none;outline-offset:-2px;
+  app-region:no-drag;-webkit-app-region:no-drag
+}
+[data-panel-max]:not([data-panel-wide])>[data-resize]{display:none}
+[data-resize=n],[data-resize=s]{left:19px;right:19px;height:6px;cursor:ns-resize}
+[data-resize=e],[data-resize=w]{top:19px;bottom:19px;width:5px;cursor:ew-resize}
+[data-resize^=n]{top:0}
+[data-resize^=s]{bottom:0}
+[data-resize$=w]{left:0}
+[data-resize$=e]{right:0}
+:is([data-resize=nw],[data-resize=se]){width:20px;height:20px;cursor:nwse-resize}
+:is([data-resize=sw],[data-resize=ne]){width:20px;height:20px;cursor:nesw-resize}
+[data-resize=se]{width:24px;height:24px;border-radius:10px 0 0}
+[data-resize=se]::after{
+  content:"";position:absolute;right:8px;bottom:8px;width:13px;height:13px;
+  background:linear-gradient(135deg,transparent 42%,currentColor 44% 51%,transparent 53% 65%,currentColor 67% 74%,transparent 76%);
+  color:var(--mute);opacity:.54
+}
+[data-resize=se]:is(:hover,:focus-visible)::after,html[data-panel-action=se] [data-resize=se]::after{color:var(--acc);opacity:1}
+[data-panel-split]{display:none}
+#drawer>[data-resize=e],[data-panel-split]{top:0;bottom:0;width:10px;cursor:col-resize}
+#drawer>[data-resize=e]{right:-5px}
+[data-panel-split]::after,#drawer>[data-resize]::after{
+  content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border-radius:4px;
+  height:38px;width:4px;background:color-mix(in srgb,var(--mute) 38%,var(--card));transition:background .15s
+}
+:is([data-panel-split],#drawer>[data-resize]):is(:hover,:focus-visible)::after,
+html[data-panel-action=split] [data-panel-split]::after{background:var(--acc)}
+html[data-panel-action],html[data-panel-action] *{user-select:none!important;cursor:var(--panel-cursor)!important}
+html[data-panel-action=split]{--panel-cursor:col-resize}
+html[data-panel-action=move]{--panel-cursor:move}
+html:is([data-panel-action=e],[data-panel-action=w]){--panel-cursor:ew-resize}
+html:is([data-panel-action=n],[data-panel-action=s]){--panel-cursor:ns-resize}
+html:is([data-panel-action=ne],[data-panel-action=sw]){--panel-cursor:nesw-resize}
+html:is([data-panel-action=nw],[data-panel-action=se]){--panel-cursor:nwse-resize}
+
+/* The application may still be wide after the user shrinks the inner window. */
+dialog.cad-paste[data-panel] .pBody{flex:1 1 auto}
+dialog.cad-paste[data-panel-fixed]:not(.choosing)[open] .pBody:has([data-p=work]:not([hidden])){flex:1 1 auto}
+dialog.cad-paste[data-panel-fixed] .pBar{flex:none}
+#sbd .tile{min-width:0;overflow-wrap:anywhere}
+@media (min-width:760px) and (min-height:490px){
+  #wiz .wz[data-step="1"] .wzb,dialog.cad-paste.choosing [data-p=work]{position:relative}
+  #wiz .wzb:has(.as-help)>[data-panel-split],dialog.cad-paste.choosing [data-p=work]>[data-panel-split]{
+    display:block;left:calc(var(--list-width,268px) - 5px)
+  }
+  #wiz .wz .as-side,dialog.cad-paste.choosing .as-side{
+    border-right:5px solid transparent;padding-inline-end:13px
+  }
+  #wiz .wz[data-step="1"] .wzb:has(.as-help){border-right:0}
+  #wiz .wz .as-help{border-right:5px solid transparent}
+  [data-panel-split]::before{
+    content:"";position:absolute;top:0;bottom:0;left:4px;width:1px;background:var(--line)
+  }
+  #wiz .as-side [data-picker] .as-summary,dialog.cad-paste .as-side [data-picker] .as-summary{gap:3px 8px}
+  .as-side [data-picker] .as-state{text-wrap:balance}
+  @container panel (max-width:635px){
+    #wiz .wz[data-step="1"] .wzb,dialog.cad-paste.choosing [data-p=work]{
+      display:block;overflow:auto;overscroll-behavior:contain
+    }
+    #wiz .wz[data-step="1"] .wzb:has(.as-help){border-right:5px solid transparent}
+    #wiz .wz .as-help{border-right:0}
+    #wiz .wzb:has(.as-help)>[data-panel-split],dialog.cad-paste.choosing [data-p=work]>[data-panel-split]{display:none}
+    #wiz .wz .as-side,dialog.cad-paste.choosing .as-side{border-right:0;border-bottom:1px solid var(--line);padding:14px 18px}
+    #wiz .wz .as-help,dialog.cad-paste .pTask{height:auto;overflow:visible;padding:14px 18px}
+    .as-side [data-picker] .as-pins{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .as-side [data-picker] .as-local .as-label{width:auto}
+    .as-side [data-picker] .as-pin small{font-size:11px}
+  }
+}
+@container panel (max-width:890px){
+  #sbd :is(.tiles,.schg){grid-template-columns:repeat(2,minmax(0,1fr))}
+  #sbd :is(.opts3,.fg,.schemes){grid-template-columns:1fr}
+  #sbd{padding:16px 18px}
+  #wiz .as-help .as-title{font-size:18px}
+  #wiz .wz .as-help{padding:16px}
+}
+@container panel (max-width:670px){
+  #sbd .tiles{gap:10px}
+  #sbd .tile{padding:12px}
+  #sbd .hero{flex-wrap:wrap;gap:8px}
+  #setp .shd,#wiz .wzh,#wiz .wzf{padding:10px 14px;gap:6px}
+  #wiz .wzf{flex-wrap:wrap}
+  #setp .shd .saved{min-width:0;flex:1;text-align:right;white-space:nowrap;text-overflow:ellipsis;overflow:hidden}
+  #wiz .wzb{padding:14px 16px}
+  #wiz .wzf .btn{max-width:100%;height:auto;min-height:34px;padding:6px 10px;font-size:14px;white-space:normal}
+  #wiz .wdots{gap:3px}
+  #wiz .wdots i{width:15px}
+  #wiz .wdots i.on{width:22px}
+  #task-details .task-file{flex-wrap:wrap;gap:5px}
+  #task-details .task-file-actions{flex-wrap:wrap}
+  #task-details .task-meta{align-items:flex-start;flex-wrap:wrap}
+  #task-details .task-progress{flex-wrap:wrap}
+  #modal [data-panel] .panel-content :is(.task-tabs,.task-tabs label){gap:5px}
+  #modal .dlg[data-panel] .row{gap:6px}
+  #modal .dlg[data-panel] .btn{max-width:100%;white-space:normal}
+  dialog.cad-paste[data-panel] .pBar,dialog.cad-paste[data-panel] .pTop{padding-block:10px;padding-inline-start:15px}
+  dialog.cad-paste[data-panel] .pTop{padding-inline-end:15px}
+}
+@container panel (max-width:460px){
+  #sbd :is(.tiles,.schg){grid-template-columns:minmax(0,1fr)}
+  #setp .shd b{font-size:16px}
+  #wiz .wzh{flex-wrap:nowrap}
+  #wiz .wzh b{font-size:14px;flex:auto}
+  #wiz .wdots{display:none}
+  #wiz .wzh :is(img,button){flex:none}
+  #wiz .wzf .btn{font-size:13px;padding-inline:6px}
+  #wiz .wz .wzf{gap:4px;padding-left:10px}
+  #sbd{padding-inline:12px}
+  #sbd .hero img{width:42px;height:42px}
+}
+@media (max-width:660px){
+  #modal .dlg[data-panel]{gap:9px;padding:13px 17px}
+  #modal .dlg[data-panel]>:is(.row,.review-draft-actions){padding-inline-end:8px}
+}
+@media (forced-colors:active){
+  [data-panel]{border:1px solid CanvasText}
+  [data-panel-split]::after,#drawer>[data-resize]::after{background:ButtonText}
+}
+
+/* One caption per panel. The menu never participates in its width or moves
+   the close button. Keep the solid menu above scrollers and resize grips. */
+:is(.shd,.wzh,.dh,.pTop,.panel-heading) .panel-controls{
+  display:flex;align-items:center;gap:4px;flex:none;position:relative;z-index:12;
+  app-region:no-drag;-webkit-app-region:no-drag;cursor:default;line-height:1.35
+}
+.panel-heading{flex:none}
+.panel-heading h2,.panel-heading h3{margin:0}
+:is(#setp .shd,#wiz .wzh,dialog.cad-paste .pTop,#drawer .dh){flex-wrap:nowrap}
+.panel-controls button,button[data-panel-close]{
+  appearance:none;display:inline-flex;align-items:center;justify-content:center;flex:none;
+  margin:0;border:0;padding:0;height:30px;min-height:0;min-width:0;
+  border-radius:8px;background:transparent;color:var(--mute);box-shadow:none;
+  font:500 13px/1.35 var(--sans);cursor:pointer;white-space:nowrap;
+  transition:background-color .12s,color .12s
+}
+.panel-controls button[data-panel-menu]{gap:5px;padding-inline:9px 7px}
+.panel-controls button[data-panel-menu] svg{width:12px;height:12px;pointer-events:none}
+.panel-controls button[data-panel-menu][aria-expanded=true] svg{transform:rotate(180deg)}
+.panel-controls button:is(:enabled:hover,[aria-expanded=true]){color:var(--acc);background-color:var(--accbg)}
+.panel-controls button:focus-visible,button[data-panel-close]:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+button[data-panel-close]{width:30px;color:color-mix(in srgb,var(--ink) 50%,var(--mute))}
+button[data-panel-close] svg{width:16px;height:16px;pointer-events:none}
+button[data-panel-close]:enabled:hover{color:var(--danger);background-color:color-mix(in srgb,var(--danger) 10%,transparent)}
+button[data-panel-close]:enabled:active{background-color:color-mix(in srgb,var(--danger) 16%,transparent)}
+button[data-panel-close]:disabled{opacity:.45;cursor:default}
+.panel-options{
+  position:absolute;right:0;top:calc(100% + 3px);padding:4px;min-width:154px;width:max-content;
+  background:#fff;border:1px solid var(--line);border-radius:12px;overflow:auto;
+  box-shadow:0 5px 20px #17102f18,0 1px 4px #17102f0d;
+  max-height:var(--menu-room,160px);overscroll-behavior:contain;touch-action:pan-y
+}
+.panel-options[hidden],.panel-controls button[hidden]{display:none}
+[data-theme=dark] .panel-options{background:#2d2a35;box-shadow:0 6px 24px #0004;border-color:#474451}
+.panel-options button[role=menuitem]{display:flex;width:100%;padding-inline:11px;height:33px;color:var(--ink);justify-content:flex-start;font-weight:400;border-radius:7px}
+.panel-options button[role=menuitem]:focus-visible{background:var(--accbg);color:var(--acc)}
+@media (forced-colors:active){
+  .panel-controls button:enabled:hover,button[data-panel-close]:enabled:hover{outline:1px solid Highlight;outline-offset:-2px}
+  .panel-options{border-color:CanvasText}
+}
+
+/* Scan options stay together even after manually enlarging the window. */
+#modal .dlg[data-panel=scan]{padding-block:16px 20px;width:min(520px,94vw);gap:14px}
+#modal [data-panel=scan] .panel-content{margin-block:auto;flex:0 1 auto;align-items:center}
+.scan-fields{display:grid;gap:16px;width:min(816px,100%);padding:3px}
+.scan-path,.scan-actions{display:flex;align-items:center;gap:10px;min-width:0}
+#scanIn{flex:1;min-width:0;height:38px;padding-inline:11px;font-size:14px}
+#scanIn::placeholder{color:var(--mute)}
+#scanIn:focus{outline:2px solid var(--accbg);outline-offset:0;border-color:var(--acc)}
+.scan-fields .btn:focus-visible,.scan-fields input[type=checkbox]:focus-visible{outline:2px solid var(--acc);outline-offset:1px}
+#modal .scan-fields .btn{box-shadow:none;transform:none}
+@media (forced-colors:active){#scanIn:focus{outline-color:Highlight}}
+.scan-fields .btn{height:38px;justify-content:center;padding-inline:14px;font-size:14px}
+.scan-fields .scan-actions{flex-wrap:wrap;gap:3px 12px}
+.scan-fields .scan-actions .btn{margin-left:auto;min-width:86px}
+.scan-fields .scan-actions label{justify-content:flex-start;gap:7px;font-size:14px;cursor:pointer}
+.scan-fields input[type=checkbox]{margin:0;width:15px;height:15px;accent-color:var(--accfill)}
+.scan-fields small{font-size:12px;color:var(--mute)}
+@container panel (max-width:400px){
+  .scan-fields small{display:none}
+  .scan-fields .btn{padding-inline:10px}
+}
+
+/* Native modal questions may also sit on top of a detached panel. */
+dialog.panel-question{
+  margin:auto;width:min(480px,calc(100vw - 30px));max-height:min(85dvh,calc(100dvh - 70px));
+  overflow:hidden;border:1px solid var(--line);border-radius:18px;color:var(--ink);background:var(--card);
+  box-shadow:0 16px 65px #18132232;padding:18px 21px 21px;text-align:left;font:inherit
+}
+dialog.panel-question[open]{display:flex;flex-direction:column;gap:13px}
+dialog.panel-question::backdrop{background:rgb(24 18 40 / .23)}
+[data-theme=dark] dialog.panel-question::backdrop{background:rgb(0 0 0 / .42)}
+dialog.panel-question h2{font-size:18px}
+dialog.panel-question p{margin:0;overflow-wrap:anywhere;line-height:1.7;font-size:14px;overflow:auto}
+dialog.panel-question .question-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;flex:none}
+dialog.panel-question .question-actions .btn{height:auto;min-height:38px;padding:7px 14px;font-size:14px;white-space:normal}
+
+/* A detached window has no main caption above its own content. Even a
+   two-row scan form must leave room for the unreadable-directory message. */
+html[data-floating] dialog.panel-question{max-height:calc(100dvh - 12px)}
+@media (max-height:360px){
+  dialog.panel-question{padding:9px 13px 12px;gap:6px;overflow:auto}
+  dialog.panel-question[open]{gap:6px}
+  dialog.panel-question h2{font-size:16px}
+  dialog.panel-question p{font-size:13px;line-height:1.55;min-height:2lh}
+  dialog.panel-question .question-actions{gap:6px}
+  dialog.panel-question .question-actions .btn{min-height:32px;padding:5px 10px;font-size:13px}
+  #modal .dlg:not([data-panel]){padding:12px 14px;gap:9px}
+}

@@ -1,0 +1,264 @@
+/* 只调整四步工作区。少量内容整组居中，长列表优先在自身区域滚动。 */
+@media screen{
+  #stage .screen{--space:clamp(12px,2.25vh,28px);padding-block:var(--space)}
+  #stage .screen>.wrap{min-width:0}
+  #s0 .wrap:has(.drop),#s1 .wrap,#s2 .wrap:has(.rcard),#s3 .wrap{
+    flex:0 1 auto;min-height:0;margin-block:auto
+  }
+  #s0 .wrap{max-width:clamp(1000px,86vw,1380px)}
+  #s0 .wrap:has(.empty),#s0 .wrap:has(.files>.fcard:only-child){max-width:clamp(960px,79vw,1150px)}
+  #s0 .drop:not(.compact){min-height:clamp(186px,29vh,306px)}
+  #s0 .files{flex:0 1 auto;grid-template-columns:repeat(auto-fill,minmax(min(100%,244px),1fr))}
+  #s0 .files:has(.empty){flex:none;padding:0}
+  #s0 .empty{padding-block:var(--space)}
+  #s0 .files:has(.fcard){min-height:100px;padding-block:var(--space);scrollbar-gutter:auto}
+  #s0 .files:has(.fcard):not(:has(>:nth-child(4))){grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+  #s0 .fcard{min-width:0;min-height:72px;align-items:center}
+  #s0 .fcard .nm{overflow-wrap:anywhere;word-break:normal}
+  #s0 .wrap:has(.files>.fcard:only-child) .fcard{gap:14px}
+  #s0 .fcard:only-child>div{flex:1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding-right:32px}
+  #s0 .fcard:only-child .sz{margin:0 0 0 auto}
+  #s0 .fcard:only-child .x{top:calc(50% - 14px);right:10px}
+  #s0 .bar{margin-top:0;padding:clamp(10px,1.5vh,18px)}
+  #s0 .drop .row .btn{justify-content:center}
+  #s0 .pop{max-width:min(480px,calc(100vw - 60px));max-height:min(48vh,calc(100vh - 265px))}
+  #s0 .handoff{overflow-wrap:anywhere}
+
+  /* 进度和操作跟随任务列表。文件多时保留日志和中断入口。 */
+  #s1 .wrap{max-width:880px}
+  #s1 .wrap:has(.lane:nth-child(4)){max-width:clamp(960px,87vw,1440px)}
+  #s1 .wrap>:not(.lanes){flex:none;max-width:100%;overflow-wrap:anywhere}
+  #s1 .wrap>h1{margin-bottom:6px}
+  #s1 .wrap>.sub{margin-bottom:10px}
+  #s1 .big{font-size:clamp(76px,12vh,126px)}
+  #s1 .lanes{display:grid;grid-auto-rows:max-content;align-content:start;flex:0 1 auto;
+    min-height:92px;max-width:none;margin:var(--space) 0;padding:2px}
+  #s1 .lanes:has(>:nth-child(4)){grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr))}
+  #s1 .lane{min-width:0}
+  #s1 .lane .t span:last-child{max-width:45%;overflow-wrap:anywhere}
+  #s1 .task-links{width:100%;flex-wrap:nowrap}
+  #s1 .task-links .cap{flex:1;max-width:none}
+  #s1 .fail{width:100%;margin-block:var(--space) 0;padding:clamp(14px,2.2vw,28px)}
+  #s1 .fail .acts .btn{justify-content:center}
+
+  /* 卡片聚焦校对区，长内容在卡片内滚动。表格占用剩余高度。 */
+  #s2 .wrap{max-width:1660px}
+  #s2 .wrap:has(.rcard){max-width:clamp(1100px,90vw,1300px)}
+  #s2 #rbody:has(.rcard){flex:0 1 auto!important;min-height:245px!important}
+  #s2 #rbody>.rcard{min-height:104px;flex:0 1 auto;overflow:auto}
+  #s2 #rbody>.rcard>*,#s2 #rbody>:not(.rcard,.tbl){flex-shrink:0}
+  #s2 #rbody .srcbig{word-break:normal;overflow-wrap:anywhere}
+  #s2 #rbody .info{grid-template-columns:max-content minmax(0,max-content) max-content minmax(0,1fr)}
+  #s2 #rbody .info>div:nth-child(2){max-width:18vw}
+  #s2 #rbody .nav>.btn{justify-content:center}
+  #s2 #rbody .dst{min-height:2.4em}
+  #s2 .rhead>div,#s2 .tools2,#s2 .seg2,#s2 .rfoot>*{min-width:0}
+  #s2 .rhead .seg2,#s2 .rfoot{flex-wrap:wrap}
+  #s2 .rfoot .btn{justify-content:center}
+  #s2 .rfoot .unsv{flex:1 1 175px}
+  #s2 .tbl td,#s2 .tbl th{overflow-wrap:anywhere}
+  #s2 .tbl td input{min-width:0}
+  #s2 .tbl th{background:var(--card)}
+  #s2 .rv-search select{max-width:100%}
+  #s2 #rbody .pager[hidden]{display:none}
+}
+@media screen and (min-width:960px) and (min-height:760px){
+  #s0 .drop:not(.compact){gap:12px}
+  #s0 .drop.compact:not(:has(+.files>:nth-child(4))){min-height:114px}
+  #s0 .drop.compact .row{gap:8px}
+  #s2 #rbody .rcard{gap:clamp(6px,1vh,14px);padding:clamp(20px,2.5vh,32px) clamp(22px,2.4vw,36px)}
+  #s2 #rbody .dst{height:clamp(86px,11vh,132px)}
+  #s2 #rbody .nav{margin-top:var(--space)}
+  #s2 .rfoot{margin-top:var(--space)}
+}
+@media screen and (min-width:701px){
+  #s2 .tbl table{table-layout:fixed}
+}
+/* 交付按复核提示、图纸与附件、输出目录和操作分组。 */
+@media screen{
+  #s3 .delivery{max-width:clamp(850px,75vw,1020px);gap:var(--space)}
+  #s3 .delivery:has(.file-result:nth-child(4)){max-width:clamp(1080px,88vw,1500px)}
+  #s3 .delivery-body{display:contents}
+  #s3 .delivery-head,#s3 .delivery-guide,#s3 .delivery-foot{width:100%;flex:none}
+  #s3 .delivery-head h1{margin:4px 0 6px;text-wrap:balance}
+  #s3 .delivery-head .sub{margin:0;text-wrap:balance}
+  #s3 .delivery-alert{margin-bottom:6px}
+  #s3 .delivery-guide{max-width:none;margin:0;justify-content:space-between;padding:12px 16px;gap:10px}
+  #s3 .delivery-guide span{text-wrap:pretty;max-width:52em}
+  #s3 .delivery-steps{margin:0;padding-left:1.55em;display:grid;gap:4px}
+  #s3 .delivery-steps li{padding-left:3px;text-wrap:pretty}
+  #s3 .delivery-steps li::marker{font-weight:700}
+  #s3 .delivery-guide:has(.delivery-steps){padding-block:15px}
+  #s3 .flist{flex:0 1 auto;max-width:none;margin:-2px 0;padding:2px 0;width:100%;
+    min-height:82px;overflow:auto;gap:10px}
+  #s3 .flist>*{flex:none;min-width:0}
+  #s3 .flist>.warning{padding:10px 14px;border-radius:12px;background:var(--warnbg);font-size:14px}
+  #s3 .delivery-drawings,#s3 .delivery-docs{display:grid;gap:10px}
+  #s3 .delivery-drawings{grid-template-columns:repeat(auto-fit,minmax(min(100%,506px),1fr))}
+  #s3 .delivery-docs{grid-template-columns:repeat(auto-fit,minmax(min(100%,306px),1fr))}
+  #s3 .file-result{min-width:0;flex-direction:row;align-items:center;gap:8px;
+    background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  #s3 .file-result>.btn{flex:none;margin-right:14px;justify-content:center}
+  #s3 .fi2{min-height:66px;padding:12px 16px}
+  #s3 .fi2 b{line-height:1.45;overflow-wrap:anywhere;white-space:normal;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  #s3 .fi2 small{display:block;line-height:1.45;margin-top:3px;overflow-wrap:anywhere}
+  #s3 .file-result .fi2{border:0;align-self:stretch;min-height:74px}
+  #s3 .fi2:hover{transform:none;box-shadow:none;background:var(--accbg)}
+  #s3 .fi2:focus-visible{outline-offset:-3px}
+  #s3 .delivery-path{display:flex;align-items:center;gap:12px;font-size:14px;min-width:0;
+    padding:0 0 12px;margin-bottom:16px;text-align:left;color:var(--mute);border-bottom:1px solid var(--line)}
+  #s3 .delivery-path .location{flex:1;min-width:0;direction:rtl;text-overflow:ellipsis;overflow:hidden;
+    white-space:nowrap;color:var(--ink);user-select:text}
+  #s3 .delivery-path .copy-output{color:var(--acc);padding-inline:6px}
+  #s3 .delivery-actions{margin:0;justify-content:flex-start;gap:10px}
+  #s3 .delivery-actions .btn{justify-content:center}
+  #s3 .delivery-actions [data-act=openfolder]{margin-left:auto}
+}
+@media screen and (max-height:750px){
+  #stage .screen{--space:12px}
+  #s3 .delivery-head h1{font-size:24px;margin-block:0 3px}
+  #s3 .delivery-head .sub{font-size:14px}
+  #s3 .delivery-alert{margin-bottom:3px;padding-block:3px;font-size:14px}
+  #s3 .delivery-guide{padding:9px 12px;font-size:13px}
+  #s3 .delivery-guide:has(.delivery-steps){padding-block:8px}
+  #s3 .delivery-steps{gap:2px}
+  #s3 .delivery-path{padding-bottom:7px;margin-bottom:9px}
+  #s3 .fi2,#s3 .file-result .fi2{min-height:56px;padding:8px 12px}
+  #s3 .delivery-actions .btn.primary{height:43px;font-size:16px}
+  #s3 .flist{min-height:68px}
+}
+@media screen and (max-width:880px){
+  #s3 .delivery-actions{gap:7px}
+  #s3 .delivery-actions .btn{padding-inline:10px;font-size:14px;height:40px}
+}
+@media screen and (max-width:680px){
+  #s3 .delivery-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+  #s3 .delivery-actions .btn{height:auto;min-height:39px;white-space:normal;line-height:1.3;padding:6px}
+  #s3 .delivery-actions [data-act=openfolder]{margin:0}
+  #s3 .delivery-guide{display:grid;grid-template-columns:1fr auto}
+  #s3 .delivery-path{gap:6px;font-size:13px}
+  #s3 .delivery-drawings,#s3 .delivery-docs{gap:7px}
+  #s3 .file-result>.btn{margin-right:7px;padding-inline:8px}
+  #s3 .fi2{padding-inline:10px;gap:8px}
+  #s3 .fi2 svg{width:21px}
+}
+@media screen and (max-width:490px){
+  #s3 .delivery-guide{grid-template-columns:minmax(0,1fr);gap:5px}
+  #s3 .delivery-guide .btn{justify-self:end}
+  #s3 .file-result{flex-direction:column;align-items:end;gap:0}
+  #s3 .file-result>.btn{margin:0 9px 9px}
+  #s3 .delivery-path>span:first-child{display:none}
+  #s3 .delivery-actions .btn{font-size:13px}
+  #s3 .flist{min-height:116px}
+}
+/* 在较矮和窄的工作区优先保证文件、编辑框和主要操作可达。 */
+@media screen and (max-width:850px){
+  #s2 #rbody .info{grid-template-columns:repeat(3,minmax(0,auto));gap:4px 10px}
+  #s2 #rbody .info>div:nth-child(2){max-width:35vw}
+  #s2 #rbody .info>div:last-child{grid-column:1/-1}
+}
+@media screen and (max-height:670px){
+  #stage .screen{--space:9px}
+  #s0 .drop:not(.compact){min-height:150px;padding-block:10px;gap:5px}
+  #s0 .drop:not(.compact)>svg{width:34px;height:34px}
+  #s0 .drop:not(.compact) .row{margin-top:3px}
+  #s0 .wrap>h1{margin-bottom:2px}
+  #s0 .wrap>.sub{margin-bottom:9px}
+  #s0 .bar{gap:8px;padding:8px}
+  #s0 .bar .go{padding-block:0}
+  #s0 .bar .go .btn.primary{height:44px}
+  #s0 .files:has(.fcard){min-height:90px}
+  #s0 .empty{padding-block:8px}
+}
+@media screen and (min-width:631px) and (max-height:670px){
+  #s0 .chips{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #s0 .chip{min-height:44px;padding:4px 9px}
+  #s0 .chip b{font-size:14px}
+  #s0 .chipw:nth-child(2) .pop{left:0;right:auto}
+  #s0 .chipw:nth-child(3) .pop{left:auto;right:0}
+}
+@media screen and (max-height:575px){
+  #stage .screen{--space:7px}
+  #s0 .drop:not(.compact){min-height:108px;flex-flow:row wrap;gap:3px 10px}
+  #s0 .drop:not(.compact) .row{width:100%}
+  #s0 .wrap>h1,#s1 .wrap>h1{font-size:22px}
+  #s0 .drop.compact{padding-block:5px;min-height:58px}
+  #s0 .wrap>.sub,#s1 .wrap>.sub{font-size:13px;margin-bottom:5px}
+  #s0 .files:has(.fcard){min-height:78px}
+  #s0 .fcard{min-height:62px;padding-block:8px}
+  #s0 .bar .go .btn.primary{height:40px}
+  #s1 .big{font-size:56px}
+  #s1 .big small{font-size:28px}
+  #s1 .task-links .cap{height:34px}
+  #s1 .task-links+.acts{margin-top:6px!important}
+  #s2 #rbody:has(.rcard),#s2 #rbody:has(.tbl){min-height:197px!important}
+  #s2 #rbody .tbl{min-height:105px}
+  #s3 .delivery-head h1{font-size:21px}
+  #s3 .delivery-head .sub{font-size:13px}
+  #s3 .delivery-head .check{width:36px;height:36px}
+  #s3 .delivery-path{padding-bottom:4px;margin-bottom:6px}
+  #s3 .delivery-guide:has(.delivery-steps){padding-block:5px}
+  #s3 .delivery-steps{gap:0}
+  #s3 .delivery-docs .fi2,#s3 .file-result .fi2{min-height:49px;padding-block:5px}
+}
+@media screen and (min-width:641px) and (max-height:575px){
+  #s3 .delivery-head h1{display:inline-block;vertical-align:middle}
+  #s3 .delivery-head .delivery-alert,#s3 .delivery-head .check{vertical-align:middle;margin:0 12px 0 0}
+}
+@media screen and (max-width:700px){
+  #s0 .wrap>.sub{font-size:13px}
+  #s0 .drop{padding-inline:8px}
+  #s0 .drop .row{gap:6px}
+  #s0 .drop .row .btn.sm{padding-inline:9px}
+  #s0 .fcard:only-child>div{gap:3px}
+  #s0 .fcard:only-child .nm{padding:0}
+  #s0 .chip b{font-size:14px}
+  #s0 .chip{padding-inline:8px}
+  #s0 .pop{min-width:min(320px,calc(100vw - 66px))}
+  #s2 .rhead,#s2 .rhead>div{gap:6px!important}
+  #s2 .rhead .tools2,#s2 .rhead .seg2{gap:3px}
+  #s2 .rhead .seg2 button{height:30px}
+  #s2 #rbody:has(.tbl){min-height:228px!important}
+  #s2 #rbody .tbl{min-height:137px}
+  #s2 #rbody .rcard{padding-inline:12px}
+  #s2 #rbody .nav{gap:5px}
+  #s2 #rbody .nav>.btn{min-width:0!important;padding-inline:7px;font-size:13px}
+  #s2 .rfoot{gap:5px;padding:7px}
+  #s2 .rfoot .btn{padding-inline:10px;font-size:14px;height:38px}
+  #s2 .rfoot .unsv{font-size:13px}
+}
+@media screen and (max-width:520px){
+  #s0 .drop:not(.compact)>svg,#s2 #rbody .nav kbd{display:none}
+  #s0 .drop:not(.compact){min-height:0}
+  #s0 .drop b{font-size:17px}
+  #s0 .drop .sub,#s0 .try-example{font-size:13px}
+  #s0 .files:has(.fcard){min-height:88px}
+  #s0 .try-example{gap:5px}
+  #s0 .pop{max-height:min(42vh,calc(100vh - 295px))}
+  #s2 .rhead h1{font-size:20px}
+  #s2 .rhead .tools2 .btn.sm{padding-inline:6px}
+  #s2 #rbody .nav>.btn{padding-inline:6px}
+  #s2 #rbody .nav>[data-act=pass]{flex:1}
+  #s2 #rbody .info{font-size:13px;gap:4px 7px}
+  #s2 #rbody .srcbig{font-size:22px;min-height:26px}
+  #s2 #rbody .dst{font-size:18px}
+  #s2 .rfoot .unsv{flex:1 1 100%}
+}
+@media screen and (max-width:680px) and (max-height:720px),screen and (max-height:435px){
+  #s3 .delivery-body{display:flex;flex-flow:column;gap:var(--space);overflow:auto;width:100%;min-height:144px}
+  #s3 .delivery-body .flist{flex:none;overflow:visible;min-height:0}
+}
+@media screen and (max-width:520px) and (max-height:575px){
+  #s0 .drop .row .btn.sm{font-size:13px}
+  #s0 .empty .try-example{flex-wrap:wrap}
+  #s0 .bar{padding:6px;gap:6px}
+  #s0 .chip{padding-block:3px;min-height:39px}
+  #s2 .rfoot{gap:4px}
+  #s2 .rhead .seg2 button{font-size:12px;height:27px;padding-inline:6px}
+  #s2 #rbody:has(.rcard){min-height:185px!important}
+}
+@media print{
+  #s3 .delivery-path .copy-output,#s3 [data-act=clearmarks],#s3 [data-act=openreport]{display:none}
+  #s3 .delivery-path{overflow-wrap:anywhere}
+}

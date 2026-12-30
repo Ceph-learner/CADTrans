@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CADTrans · 图纸翻译 1.1.9</title>
+<link rel="icon" href="favicon.ico">
+<script src="review-recovery.js"></script>
+<script src="review-shelf.js"></script>
+<style>
+/* OpenMono（OFL-1.1，见 fonts/OpenMono-OFL.txt）：只收拉丁字母与数字，中文仍用系统字体 */
+@font-face{font-family:"OpenMono";src:url(fonts/OpenMono-Regular.woff) format("woff");font-weight:300 450;font-display:swap}
+@font-face{font-family:"OpenMono";src:url(fonts/OpenMono-Medium.woff) format("woff");font-weight:451 650;font-display:swap}
+@font-face{font-family:"OpenMono";src:url(fonts/OpenMono-Bold.woff) format("woff");font-weight:651 900;font-display:swap}
+/* CTNum：正文里只有数字和 % × . / : 用 OpenMono，字母仍走系统字体，读起来不突兀 */
+@font-face{font-family:"CTNum";src:url(fonts/OpenMono-Regular.woff) format("woff");font-weight:300 450;unicode-range:U+0030-0039,U+0025,U+00D7;font-display:swap}
+@font-face{font-family:"CTNum";src:url(fonts/OpenMono-Medium.woff) format("woff");font-weight:451 650;unicode-range:U+0030-0039,U+0025,U+00D7;font-display:swap}
+@font-face{font-family:"CTNum";src:url(fonts/OpenMono-Bold.woff) format("woff");font-weight:651 900;unicode-range:U+0030-0039,U+0025,U+00D7;font-display:swap}
+:root{--bg:#f4f3f8;--card:#ffffff;--card2:#faf9fc;--ink:#1d1a23;--mute:#6b6675;--line:#e6e2ee;--acc:#7c3aed;--acc2:#6d28d9;--accfill:#7c3aed;--accbg:rgba(124,58,237,.09);--warn:#b26a00;--warnbg:#fdf2df;--danger:#e11d48;--dangerbg:#fde8ee;--ok:#0f8a4f;--okbg:#e4f5eb;
+ --shadow:0 1px 2px rgba(29,26,35,.04),0 10px 30px rgba(29,26,35,.07);--glass-tint:rgba(255,255,255,.62);--glass-band:rgba(255,255,255,.85);--glass-edge:rgba(255,255,255,.45);--hair:rgba(29,26,35,.10);--glow1:rgba(142,72,255,.16);--glow2:rgba(56,140,248,.12);
+ --sans:"CTNum","Microsoft YaHei UI","Segoe UI","PingFang SC",sans-serif;--en:"OpenMono","Microsoft YaHei UI","Segoe UI","PingFang SC",sans-serif;--mono:"OpenMono","Cascadia Mono","Microsoft YaHei UI",Consolas,monospace}
+[data-theme=dark]{--bg:#19161d;--card:#211d25;--card2:#1c1922;--ink:#ecebf0;--mute:#938f9b;--line:#352f3d;--acc:#b18aff;--acc2:#c9adff;--accfill:#8e48ff;--accbg:rgba(178,127,255,.15);--warn:#e0b94d;--warnbg:rgba(224,185,77,.12);--danger:#f94359;--dangerbg:rgba(249,67,89,.13);--ok:#3ccf8e;--okbg:rgba(60,207,142,.12);
+ --shadow:0 1px 2px rgba(0,0,0,.3),0 12px 32px rgba(0,0,0,.4);--glass-tint:rgba(30,28,36,.58);--glass-band:rgba(255,255,255,.10);--glass-edge:rgba(255,255,255,.05);--hair:rgba(0,0,0,.55);--glow1:rgba(142,72,255,.22);--glow2:rgba(70,110,255,.10)}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{font:15px/1.5 var(--sans);background:var(--bg);color:var(--ink);overflow:hidden}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px;border-radius:6px}
+#app{display:grid;grid-template-rows:56px 1fr 28px;height:100%}
+.top{display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--line);background:var(--bg);gap:12px}
+.brand{font-weight:700;letter-spacing:.5px;display:flex;align-items:center;gap:8px;min-width:140px}
+.brand i{width:10px;height:10px;background:var(--acc);border-radius:2px;display:inline-block}
+.steps{display:flex;align-items:center;gap:6px}
+.st{display:flex;align-items:center;gap:8px;height:34px;padding:0 14px;border:0;background:none;border-radius:17px;color:var(--mute);font-weight:600}
+.st .n{width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none}
+.st.done{color:var(--ink)}.st.done .n{background:var(--acc);border-color:var(--acc);color:#fff}
+.st.on{background:var(--accbg);color:var(--acc)}.st.on .n{border-color:var(--acc);color:var(--acc);background:transparent}
+.st:disabled{opacity:.45;cursor:default}
+.st:not(:disabled):hover{background:var(--accbg)}
+.sep{width:28px;height:2px;background:var(--line);border-radius:2px}
+.sep.done{background:var(--acc)}
+.tools{display:flex;gap:4px;min-width:140px;justify-content:flex-end}
+.ib{width:36px;height:36px;border:0;background:none;border-radius:8px;display:grid;place-items:center;color:var(--mute);position:relative}
+.ib:hover{background:var(--accbg);color:var(--acc)}
+.ib svg{width:20px;height:20px}
+.badge{position:absolute;top:2px;right:0;background:var(--acc);color:#fff;font-size:11px;border-radius:9px;min-width:16px;height:16px;line-height:16px;text-align:center;padding:0 3px}
+#stage{position:relative;overflow:hidden}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;padding:24px 40px 18px;overflow:auto;transition:transform .4s cubic-bezier(.2,.7,.2,1),opacity .35s,visibility 0s}
+.screen.left{transform:translateX(-60px);opacity:0}
+.screen.right{transform:translateX(60px);opacity:0}
+.screen:not(.on){visibility:hidden;pointer-events:none;transition:transform .4s cubic-bezier(.2,.7,.2,1),opacity .35s,visibility 0s .4s}
+.wrap{width:100%;max-width:1000px;margin:0 auto;display:flex;flex-direction:column;flex:1;min-height:0}
+h1{font-size:30px;margin:0 0 4px;letter-spacing:.3px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:15px}
+.btn{height:40px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.btn:hover{border-color:var(--acc);color:var(--acc)}
+.btn.primary{background:var(--acc);border-color:var(--acc);color:#fff;height:50px;padding:0 28px;font-size:17px;border-radius:12px;box-shadow:0 6px 16px rgba(31,79,191,.25)}
+[data-theme=dark] .btn.primary{color:#0e1626}
+.btn.primary:hover{background:var(--acc2);color:#fff}
+[data-theme=dark] .btn.primary:hover{color:#0e1626}
+.btn.primary:disabled{opacity:.4;cursor:not-allowed;box-shadow:none}
+.btn.danger{color:var(--danger);border-color:var(--danger);background:transparent}
+.btn.danger:hover{background:var(--dangerbg);color:var(--danger)}
+.btn.ghost{border-color:transparent;background:transparent;color:var(--mute)}
+.btn.ghost:hover{color:var(--acc);background:var(--accbg)}
+.btn.sm{height:32px;padding:0 12px;font-size:14px;border-radius:8px}
+/* import */
+.drop{border:2px dashed var(--line);border-radius:18px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:200px;transition:border-color .2s,background .2s,min-height .3s;text-align:center;padding:14px}
+.drop.compact{min-height:96px;flex-direction:row;gap:18px}
+.drop.over{border-color:var(--acc);background:var(--accbg)}
+.drop svg{width:44px;height:44px;color:var(--acc)}
+.drop.compact svg{width:30px;height:30px}
+.drop b{font-size:20px}
+.drop .row{display:flex;gap:10px;margin-top:6px}
+.files{flex:1;min-height:0;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;align-content:start;padding:14px 2px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;gap:10px;position:relative;min-height:84px;animation:pop .3s}
+.fcard svg.fi{width:30px;height:30px;color:var(--acc);flex:none}
+.fcard .nm{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all;font-size:14px;line-height:1.35;padding-right:22px}
+.fcard .sz{color:var(--mute);font-size:13px;margin-top:4px}
+.fcard .x{position:absolute;top:4px;right:4px;width:28px;height:28px;border:0;background:none;border-radius:6px;color:var(--mute);font-size:18px}
+.fcard .x:hover{background:var(--dangerbg);color:var(--danger)}
+@keyframes pop{from{transform:scale(.94);opacity:0}}
+.empty{color:var(--mute);text-align:center;padding:30px 0;grid-column:1/-1}
+.bar{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;padding-top:12px;border-top:1px solid var(--line)}
+.chips{display:flex;gap:10px;flex-wrap:wrap}
+.chipw{position:relative}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:6px 14px;text-align:left;min-height:56px;min-width:140px}
+.chip small{display:block;color:var(--mute);font-size:13px}
+.chip b{display:block;font-size:16px;max-width:230px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chip:hover,.chip.open{border-color:var(--acc);background:var(--accbg)}
+.pop{position:absolute;bottom:calc(100% + 8px);left:0;z-index:20;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:12px;min-width:320px;animation:pop .18s}
+.pop h4{margin:0 0 8px;font-size:14px;color:var(--mute)}
+.dirpop{min-width:360px}
+.dirpop .sub4{margin:12px 0 6px;font-size:12.5px;font-weight:600}
+.dirpop .opt small{margin-left:auto;color:var(--mute);font-size:12px}
+.lgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px}
+.lgrid .opt{justify-content:center;text-align:center;padding:6px 4px}
+.opt{display:flex;align-items:center;gap:8px;width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:8px;padding:6px 10px;min-height:34px}
+.opt:hover{background:var(--accbg)}
+.opt.sel{border-color:var(--acc);color:var(--acc);font-weight:600}
+.pop input[type=text]{width:100%;height:36px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:0 10px;margin-bottom:8px}
+.gl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 6px;border-radius:6px;font-size:14px;min-height:30px}
+.gl span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:260px}
+.gl button{border:0;background:none;width:28px;height:28px;color:var(--mute);border-radius:6px}
+.gl button:hover{color:var(--danger);background:var(--dangerbg)}
+/* translate */
+.center{align-items:center;text-align:center}
+.big{font-size:120px;font-weight:700;line-height:1;color:var(--acc);font-variant-numeric:tabular-nums;letter-spacing:-2px}
+.big small{font-size:40px;letter-spacing:0}
+.lanes{width:100%;max-width:820px;margin:14px auto 0;flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;gap:10px;padding:2px}
+.lane{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 14px;text-align:left}
+.lane .t{display:flex;justify-content:space-between;gap:10px;font-weight:600;font-size:14px}
+.lane .t span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lane .t span:last-child{color:var(--mute);font-weight:400;flex:none}
+.segs{display:grid;grid-template-columns:1fr 2fr 1fr;gap:6px;margin-top:8px}
+.seg{font-size:12px;color:var(--mute)}
+.seg i{display:block;height:8px;border-radius:4px;background:var(--line);margin-top:3px;overflow:hidden}
+.seg i b{display:block;height:100%;background:var(--acc);width:0;transition:width .5s;border-radius:4px}
+.seg.cur{color:var(--acc);font-weight:600}
+.seg.err i b{background:var(--danger)}
+.cap{width:100%;max-width:820px;margin:12px auto 0;border:1px solid var(--line);background:var(--card);border-radius:10px;height:40px;display:flex;align-items:center;gap:10px;padding:0 14px;text-align:left;color:var(--mute);font-family:var(--mono);font-size:13px;overflow:hidden;white-space:nowrap}
+.cap span{overflow:hidden;text-overflow:ellipsis}
+.cap:hover{border-color:var(--acc)}
+.fail{max-width:640px;margin:20px auto;background:var(--card);border:1px solid var(--danger);border-radius:16px;padding:26px;text-align:left}
+.fail h2{margin:0 0 6px;color:var(--danger)}
+.fail pre{background:var(--dangerbg);border-radius:8px;padding:10px;white-space:pre-wrap;word-break:break-all;font:13px/1.5 var(--mono);max-height:140px;overflow:auto}
+/* review */
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
+.seg2{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--card)}
+.seg2 button{border:0;background:none;height:34px;padding:0 14px;font-size:14px;font-weight:600;color:var(--mute)}
+.seg2 button.on{background:var(--acc);color:#fff}
+[data-theme=dark] .seg2 button.on{color:#0e1626}
+.seg2 button:not(.on):hover{color:var(--acc)}
+.rcard{background:var(--card);border:1px solid var(--line);border-radius:20px;box-shadow:var(--shadow);padding:20px 28px;display:flex;flex-direction:column;gap:6px;animation:pop .25s}
+.rmeta{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;flex-wrap:wrap}
+.tag{display:inline-block;padding:1px 10px;border-radius:12px;font-size:13px;font-weight:600;background:var(--accbg);color:var(--acc)}
+.tag.warn{background:var(--warnbg);color:var(--warn)}.tag.bad{background:var(--dangerbg);color:var(--danger)}.tag.ok{background:var(--okbg);color:var(--ok)}
+.lbl{font-size:13px;color:var(--mute);margin-top:4px}
+.srcbig{font-size:34px;font-weight:700;line-height:1.25;word-break:break-all;min-height:44px}
+.dst{width:100%;font-size:26px;line-height:1.3;border:2px solid var(--line);border-radius:12px;background:var(--bg);padding:8px 14px;resize:none;height:76px;font-family:var(--sans)}
+.dst:focus{border-color:var(--acc);outline:0;box-shadow:0 0 0 4px var(--accbg)}
+.dst.edited{border-color:var(--acc)}
+.ruler{display:flex;align-items:center;gap:12px;margin-top:4px}
+.rbar{position:relative;flex:1;height:12px;background:var(--line);border-radius:6px}
+.rbar b{position:absolute;left:0;top:0;height:100%;border-radius:6px;background:var(--ok);transition:width .25s,background .2s}
+.rbar.w b{background:var(--warn)}.rbar.r b{background:var(--danger)}
+.rbar u{position:absolute;top:-4px;width:2px;height:20px;background:var(--mute);opacity:.6;text-decoration:none}
+.rbar em{position:absolute;top:16px;font-size:11px;color:var(--mute);font-style:normal;transform:translateX(-50%)}
+.rnum{font:700 22px var(--mono);min-width:76px;text-align:right}
+.rnum.w{color:var(--warn)}.rnum.r{color:var(--danger)}
+.info{display:grid;grid-template-columns:repeat(4,auto);gap:4px 24px;justify-content:start;margin-top:10px;font-size:14px}
+.info span{color:var(--mute)}
+.note{margin-top:6px;background:var(--accbg);border-radius:10px;padding:6px 12px;font-size:14px;min-height:34px}
+.nav{display:flex;justify-content:center;align-items:center;gap:12px;margin:12px 0 4px}
+kbd{font:12px var(--mono);border:1px solid var(--line);border-bottom-width:2px;border-radius:5px;padding:0 6px;background:var(--card);color:var(--mute)}
+.prog{margin-top:6px;font-size:13px;color:var(--mute)}
+.prog .pb{height:8px;border-radius:4px;background:var(--line);margin-top:4px;overflow:hidden}
+.prog .pb b{display:block;height:100%;background:var(--acc);transition:width .3s}
+.rfoot{display:flex;align-items:center;justify-content:flex-end;gap:14px;border-top:1px solid var(--line);padding-top:12px;margin-top:10px}
+.unsv{color:var(--mute);font-size:14px;margin-right:auto}
+.unsv b{color:var(--acc)}
+.tbl{flex:1;min-height:0;overflow:auto;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th{position:sticky;top:0;background:var(--card);text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);color:var(--mute);font-weight:600;z-index:1}
+td{padding:4px 10px;border-bottom:1px solid var(--line);vertical-align:middle}
+td input{width:100%;height:32px;border:1px solid transparent;background:transparent;border-radius:6px;padding:0 8px}
+td input:hover{border-color:var(--line)}
+td input:focus{border-color:var(--acc);background:var(--bg);outline:0}
+td input.edited{border-color:var(--acc);background:var(--accbg)}
+td.id button{border:0;background:none;color:var(--acc);min-width:32px;height:28px;border-radius:6px}
+td.id button:hover{background:var(--accbg)}
+.sr{width:220px;height:34px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:0 10px}
+.pager{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:8px;font-size:14px;color:var(--mute)}
+/* deliver */
+.check{width:120px;height:120px;margin:0 auto 6px}
+.check circle{fill:none;stroke:var(--ok);stroke-width:6;stroke-dasharray:340;stroke-dashoffset:340;animation:dr .7s .1s forwards}
+.check path{fill:none;stroke:var(--ok);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:80;stroke-dashoffset:80;animation:dr .45s .7s forwards}
+@keyframes dr{to{stroke-dashoffset:0}}
+.flist{width:100%;max-width:760px;margin:12px auto;display:flex;flex-direction:column;gap:8px;text-align:left}
+.fi2{display:flex;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:8px 14px;min-height:50px;width:100%}
+.fi2:hover{border-color:var(--acc)}
+.fi2 svg{width:26px;height:26px;color:var(--acc);flex:none}
+.fi2 div{flex:1;min-width:0}
+.fi2 b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.fi2 small{color:var(--mute)}
+.acts{display:flex;gap:12px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:6px}
+/* overlays */
+#scrim{position:fixed;inset:0;background:rgba(10,16,30,.42);opacity:0;pointer-events:none;transition:opacity .25s;z-index:30}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;left:0;top:0;bottom:0;width:380px;max-width:92vw;background:var(--bg);border-right:1px solid var(--line);z-index:31;transform:translateX(-102%);transition:transform .3s cubic-bezier(.2,.7,.2,1);display:flex;flex-direction:column;box-shadow:var(--shadow)}
+#drawer.on{transform:none}
+#drawer:not(.on){visibility:hidden;transition:transform .3s,visibility 0s .3s}
+.dh{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dh b{font-size:18px}
+.tl{flex:1;overflow:auto;padding:14px 18px 14px 26px;position:relative}
+.ti{position:relative;padding:0 0 14px 22px;border-left:2px solid var(--line)}
+.ti:last-child{border-left-color:transparent}
+.ti .dot{position:absolute;left:-7px;top:12px;width:12px;height:12px;border-radius:50%;background:var(--mute);border:2px solid var(--bg)}
+.ti.s-done .dot{background:var(--ok)}.ti.s-error .dot{background:var(--danger)}.ti.s-wait .dot{background:var(--warn)}.ti.s-run .dot{background:var(--acc);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px var(--accbg)}}
+.tj{width:100%;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:8px 36px 8px 12px;position:relative;min-height:60px}
+.tj:hover,.tj.cur{border-color:var(--acc)}
+.tj .n{font-weight:600;font-size:14px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-all}
+.tj .m{color:var(--mute);font-size:13px;margin-top:2px}
+.tj .del{position:absolute;right:4px;top:4px;width:28px;height:28px;border:0;background:none;border-radius:6px;color:var(--mute);display:grid;place-items:center}
+.tj .del:hover{background:var(--dangerbg);color:var(--danger)}
+#modal{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(10,16,30,.5)}
+#modal.on{display:flex}
+.dlg{background:var(--card);border-radius:16px;box-shadow:var(--shadow);padding:22px;width:min(560px,92vw);max-height:84vh;display:flex;flex-direction:column;gap:12px;animation:pop .2s}
+.dlg h3{margin:0;font-size:20px}
+.dlg pre{margin:0;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font:12.5px/1.55 var(--mono);white-space:pre-wrap;word-break:break-all;max-height:50vh}
+.dlg .row{display:flex;justify-content:flex-end;gap:10px}
+.dlg label{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:36px}
+.dlg select,.dlg input[type=text]{height:34px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 8px}
+#toastWrap{position:fixed;left:50%;bottom:44px;transform:translateX(-50%) translateY(20px);background:var(--ink);color:var(--bg);padding:8px 18px;border-radius:20px;opacity:0;transition:.3s;z-index:50;pointer-events:none;font-size:14px;max-width:80vw}
+#toastWrap.on{opacity:1;transform:translateX(-50%)}
+.uibtn{height:34px;padding:0 12px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:14px;font-weight:600;color:var(--mute);margin-right:6px;white-space:nowrap}
+.uibtn:hover{border-color:var(--acc);color:var(--acc)}
+.tools{align-items:center}
+.foot .r{display:flex;gap:14px;align-items:center}
+.glist{flex:1;min-height:120px;max-height:52vh;overflow:auto;border:1px solid var(--line);border-radius:10px}
+.gi{display:grid;grid-template-columns:auto 1fr auto 1.2fr;gap:8px;align-items:center;padding:6px 10px;border-bottom:1px solid var(--line);font-size:14px}
+.gi:last-child{border-bottom:0}
+.gi b,.gi span.en{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gi span.en{color:var(--acc);font-weight:600}
+.dlg .seg2 button{height:32px}
+.tools2{display:flex;gap:8px}
+/* settings sheet: tile overview + drill-down grouped lists */
+#setp,#wiz{position:fixed;inset:0;z-index:35;display:none;align-items:center;justify-content:center;background:rgba(16,12,34,.38);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#setp.on,#wiz.on{display:flex}
+.sheet{width:min(1020px,94vw);height:min(760px,92vh);border-radius:22px;display:flex;flex-direction:column;overflow:hidden;animation:pop .22s}
+.sheet.glass,.wz.glass{background:color-mix(in srgb,var(--bg) 93%,transparent);box-shadow:inset 0 1px 0 var(--glass-band),0 0 0 .5px var(--hair),0 30px 80px rgba(16,10,40,.35)}
+.shd{display:flex;align-items:center;gap:10px;padding:14px 18px 12px 22px;border-bottom:1px solid var(--line)}
+.shd b{font-size:19px}
+.shd .back{border:0;background:none;height:34px;padding:0 10px 0 4px;border-radius:9px;color:var(--acc);font-weight:600;display:flex;align-items:center;gap:2px}
+.shd .back:hover{background:var(--accbg)}
+.shd .saved{margin-left:auto;font-size:13px;color:var(--mute);transition:opacity .3s}
+.shd .saved.ok{color:var(--ok)}
+.sbd{flex:1;overflow:auto;padding:20px 26px 28px;animation:slidein .24s cubic-bezier(.2,.7,.2,1)}
+@keyframes slidein{from{transform:translateX(24px);opacity:0}}
+.sbd.home{animation:none}
+.hero{display:flex;align-items:center;gap:16px;margin-bottom:18px}
+.hero img{width:56px;height:56px;border-radius:14px;box-shadow:0 8px 20px rgba(20,30,80,.25)}
+.hero h2{margin:0;font-size:22px}.hero p{margin:2px 0 0;color:var(--mute);font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.tile{position:relative;text-align:left;border:1px solid var(--line);background:var(--card);border-radius:18px;padding:16px 16px 14px;min-height:132px;display:flex;flex-direction:column;gap:6px;transition:transform .18s cubic-bezier(.2,.7,.2,1),box-shadow .18s,border-color .18s}
+.tile:hover{transform:translateY(-3px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--acc) 40%,var(--line))}
+.tile .tic{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accfill),var(--accb));box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 6px 14px color-mix(in srgb,var(--accfill) 30%,transparent)}
+.tile .tic svg{width:21px;height:21px}
+.tile b{font-size:16px;margin-top:4px}
+.tile small{color:var(--mute);font-size:13px;line-height:1.45}
+.tile .chev{position:absolute;right:14px;top:18px;color:var(--mute)}
+.tile .st2{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--ok)}
+.tile .st2.off{color:var(--warn)}
+.dotc{width:8px;height:8px;border-radius:50%;background:currentColor;box-shadow:0 0 0 3px color-mix(in srgb,currentColor 20%,transparent)}
+.hrow{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap}
+.grp{margin:0 0 20px;max-width:780px}
+.grp>h4{margin:0 0 8px 4px;font-size:13px;color:var(--mute);font-weight:600;letter-spacing:.3px}
+.grp>.gf{margin:6px 4px 0;font-size:13px;color:var(--mute);line-height:1.5}
+.slist{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.srow{display:flex;align-items:center;justify-content:space-between;gap:18px;padding:12px 16px;min-height:56px}
+.srow+.srow{border-top:1px solid var(--line)}
+.srow .rl{min-width:0;flex:1}
+.srow .rl b{display:block;font-size:15px;font-weight:600}
+.srow .rl small{display:block;color:var(--mute);font-size:13px;margin-top:2px;line-height:1.45}
+.srow .rc{display:flex;align-items:center;gap:8px;flex:none;max-width:58%}
+.srow.col{flex-direction:column;align-items:stretch}
+.srow.col .rc{max-width:none}
+.ctl{height:36px;border:1px solid var(--line);border-radius:10px;background:var(--card2);padding:0 10px;min-width:0;transition:border-color .16s,box-shadow .16s}
+.ctl:focus{border-color:var(--acc);outline:0;box-shadow:0 0 0 3px var(--accbg)}
+input.ctl{width:320px}input.ctl.n{width:96px;font-family:var(--en);text-align:right}
+select.ctl{max-width:340px}
+textarea.ctl{width:100%;height:auto;min-height:92px;padding:10px 12px;line-height:1.55;resize:vertical}
+.pathv{font:13px/1.5 var(--en);color:var(--mute);word-break:break-all;text-align:right}
+.sw{width:46px;height:28px;border-radius:14px;border:0;background:var(--line);position:relative;flex:none;transition:background .18s}
+.sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:transform .2s cubic-bezier(.2,.7,.2,1)}
+.sw.on{background:linear-gradient(135deg,var(--accfill),var(--accb))}
+.sw.on i{transform:translateX(18px)}
+.segc{display:inline-flex;background:var(--card2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:2px}
+.segc button{border:0;background:none;height:30px;padding:0 12px;border-radius:8px;font-size:14px;font-weight:600;color:var(--mute);white-space:nowrap;transition:background .18s,color .18s}
+.segc button.on{background:var(--card);color:var(--acc);box-shadow:0 1px 3px rgba(20,14,40,.12),0 0 0 1px var(--line)}
+.segc button:not(.on):hover{color:var(--ink)}
+.res{font-size:14px;min-height:20px}.res.ok{color:var(--ok)}.res.bad{color:var(--danger)}
+.opts3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-bottom:20px;max-width:780px}
+.opts2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.oc{position:relative;text-align:left;border:2px solid var(--line);background:var(--card);border-radius:18px;padding:14px 16px;display:flex;flex-direction:column;gap:6px;transition:border-color .18s,box-shadow .18s,transform .18s}
+.oc:hover{border-color:color-mix(in srgb,var(--acc) 45%,var(--line));transform:translateY(-2px)}
+.oc.on{border-color:var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.oc .oi{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;background:var(--accbg);color:var(--acc)}
+.oc.on .oi{background:linear-gradient(135deg,var(--accfill),var(--accb));color:#fff}
+.oc .oi svg{width:20px;height:20px}
+.oc b{font-size:16px}.oc small{color:var(--mute);font-size:13px;line-height:1.5}
+.oc .badge2{position:absolute;right:12px;top:12px;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;color:#fff;background:linear-gradient(135deg,var(--accfill),var(--accb))}
+.oc .ck{position:absolute;right:12px;bottom:12px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;color:#fff}
+.oc.on .ck{background:var(--accfill);border-color:var(--accfill)}
+.pcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin-bottom:16px;max-width:780px}
+.pc{text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:3px;transition:border-color .16s,transform .16s}
+.pc:hover{border-color:var(--acc);transform:translateY(-1px)}
+.pc.on{border-color:var(--acc);background:color-mix(in srgb,var(--card) 90%,var(--accfill))}
+.pc b{font-size:15px}.pc em{font-style:normal;font-size:12px;font-weight:700;color:var(--acc)}.pc small{color:var(--mute);font-size:12.5px;line-height:1.45}
+.schg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:980px}
+.scx{position:relative;text-align:left;border:1.5px solid var(--line);background:var(--card);border-radius:16px;padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;transition:border-color .16s,box-shadow .16s,transform .16s}
+.scx:hover{transform:translateY(-2px)}
+.scx.on{border-color:var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.scx svg.il{width:100%;height:64px;border-radius:10px;background:var(--card2);margin-bottom:4px}
+.scx b{font-size:14.5px}.scx code{font:12px var(--en);color:var(--mute)}
+.scx small{font-size:12.5px;color:var(--mute);line-height:1.45}
+.scx .pro{color:var(--ok)}.scx .con{color:var(--warn)}
+.scx .ck{position:absolute;right:10px;top:10px;width:22px;height:22px;border-radius:50%;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;color:#fff}
+.scx.on .ck{background:var(--accfill);border-color:var(--accfill)}
+.schh{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:4px 0 10px;max-width:980px;flex-wrap:wrap}
+.schh h3{margin:0;font-size:17px}.schh p{margin:2px 0 0;color:var(--mute);font-size:13px}
+.thm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;max-width:780px;margin-bottom:20px}
+.thm button{border:2px solid var(--line);background:var(--card);border-radius:14px;padding:8px;display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px;transition:border-color .16s}
+.thm button.on{border-color:var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.thm i{display:block;height:54px;border-radius:9px}
+.swatch{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.swatch button{width:30px;height:30px;border-radius:50%;border:2px solid var(--card);box-shadow:0 0 0 1.5px var(--line)}
+.swatch button.on{box-shadow:0 0 0 2.5px var(--acc)}
+.swatch input[type=color]{width:38px;height:32px;border:1px solid var(--line);border-radius:8px;background:var(--card);padding:2px}
+.codeb pre{margin:8px 0 0;background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:12.5px/1.6 var(--mono);white-space:pre-wrap;word-break:break-all;max-height:240px;overflow:auto}
+details.adv{max-width:780px;margin-bottom:20px}
+details.adv>summary{cursor:pointer;font-weight:600;color:var(--acc);padding:6px 4px;list-style:none}
+details.adv>summary::before{content:"▸ ";display:inline-block;transition:transform .2s}
+details.adv[open]>summary::before{transform:rotate(90deg)}
+.tools8{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;font-size:14px;padding:12px 16px}
+.tools8 code{font:13px var(--en);color:var(--acc);font-weight:600}
+/* onboarding wizard */
+.wz{width:min(860px,94vw);max-height:92vh;border-radius:24px;display:flex;flex-direction:column;overflow:hidden;animation:pop .25s}
+.wzh{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--line)}
+.wzh img{width:30px;height:30px;border-radius:8px}
+.wzh b{font-size:16px}
+.wdots{display:flex;gap:6px;margin-left:auto}
+.wdots i{width:26px;height:6px;border-radius:3px;background:var(--line);transition:background .25s,width .25s}
+.wdots i.on{background:linear-gradient(90deg,var(--accfill),var(--accb));width:40px}
+.wdots i.done{background:color-mix(in srgb,var(--accfill) 55%,var(--line))}
+.wzb{flex:1;overflow:auto;padding:26px 34px 22px;animation:slidein .26s cubic-bezier(.2,.7,.2,1)}
+.wzb h2{margin:0 0 6px;font-size:26px}
+.wzb>p.lead{margin:0 0 18px;color:var(--mute);font-size:15px;line-height:1.6}
+.wzf{display:flex;align-items:center;gap:12px;padding:14px 22px;border-top:1px solid var(--line)}
+.wzf .sp{flex:1}
+.flow4{display:flex;align-items:center;gap:10px;margin:22px 0 10px}
+.flow4 div{flex:1;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 8px}
+.flow4 div i{width:40px;height:40px;margin:0 auto 6px;border-radius:12px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accfill),var(--accb))}
+.flow4 div i svg{width:20px;height:20px}
+.flow4 b{display:block;font-size:15px}.flow4 small{color:var(--mute);font-size:12.5px}
+.flow4 span{color:var(--mute);font-size:18px}
+.explain{display:flex;gap:12px;align-items:flex-start;background:var(--accbg);border-radius:14px;padding:12px 14px;margin-bottom:16px;font-size:14px;line-height:1.6}
+.explain svg{width:22px;height:22px;flex:none;color:var(--acc);margin-top:1px}
+.olist{list-style:none;padding:0;margin:0 0 14px;counter-reset:s;display:flex;flex-direction:column;gap:10px}
+.olist li{counter-increment:s;display:flex;gap:12px;align-items:flex-start;font-size:15px;line-height:1.6}
+.olist li::before{content:counter(s);flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font:700 13px var(--en);color:#fff;background:linear-gradient(135deg,var(--accfill),var(--accb));margin-top:1px}
+.olist b{color:var(--ink)}
+.kb{display:inline-block;padding:0 8px;border-radius:7px;background:var(--card2);border:1px solid var(--line);font-size:13.5px;font-weight:600;white-space:nowrap}
+.live{display:flex;align-items:center;gap:12px;border-radius:14px;padding:12px 16px;border:1px dashed var(--line);font-size:14.5px;margin-top:6px}
+.live.ok{border-style:solid;border-color:color-mix(in srgb,var(--ok) 50%,var(--line));background:var(--okbg);color:var(--ok);font-weight:600}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid var(--line);border-top-color:var(--acc);animation:rot 1s linear infinite;flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+.mrec{display:flex;flex-direction:column;gap:10px;max-width:700px}
+.mrec .m{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.mrec .m.best{border-color:var(--acc);box-shadow:0 0 0 4px var(--accbg)}
+.mrec .m b{font-size:16px}.mrec .m small{display:block;color:var(--mute);font-size:13.5px;line-height:1.55;margin-top:2px}
+.mrec .m em{font-style:normal;font-size:12px;font-weight:700;padding:2px 8px;border-radius:999px;background:var(--accbg);color:var(--acc);white-space:nowrap}
+.mrec .m.best em{color:#fff;background:linear-gradient(135deg,var(--accfill),var(--accb))}
+/* header connection chip + handoff card */
+.conn{height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:13.5px;font-weight:600;color:var(--mute);margin-right:6px;white-space:nowrap;max-width:220px}
+.conn span{overflow:hidden;text-overflow:ellipsis}
+.conn.ok{color:var(--ok);border-color:color-mix(in srgb,var(--ok) 40%,var(--line))}
+.conn.off{color:var(--warn)}
+.conn:hover{border-color:var(--acc)}
+.handoff{margin:auto;max-width:620px;width:100%;text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px 28px 22px;box-shadow:var(--shadow);animation:pop .25s}
+.handoff .hi{width:64px;height:64px;margin:0 auto 10px;border-radius:18px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,var(--accfill),var(--accb));box-shadow:0 10px 24px color-mix(in srgb,var(--accfill) 35%,transparent)}
+.handoff .hi svg{width:30px;height:30px}
+.handoff h2{margin:0 0 6px}
+.handoff .olist{text-align:left;max-width:440px;margin:16px auto}
+.handoff .live{justify-content:center}
+.alt{font-size:13.5px;color:var(--mute)}
+.alt button{border:0;background:none;color:var(--acc);font-weight:600;padding:0 2px;font-size:13.5px}
+.alt button:hover{text-decoration:underline}
+@media (max-width:1100px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.schg{grid-template-columns:repeat(2,minmax(0,1fr))}.opts3{grid-template-columns:1fr}}
+
+/* quiz */
+.qz{display:flex;flex-direction:column;gap:12px;align-items:stretch}
+.qz .qw{font-size:34px;font-weight:700;text-align:center;padding:14px 0 4px;word-break:break-word}
+.qz .qm{display:flex;justify-content:space-between;color:var(--mute);font-size:13px}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qopts button{min-height:48px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:8px 12px;text-align:left;font-size:15px;display:flex;gap:8px;align-items:center}
+.qopts button:hover:not(:disabled){border-color:var(--acc)}
+.qopts button.right{border-color:var(--ok);background:var(--okbg);color:var(--ok);font-weight:700}
+.qopts button.wrong{border-color:var(--danger);background:var(--dangerbg);color:var(--danger)}
+.qfb{border-radius:10px;padding:8px 12px;font-size:14px;min-height:38px}
+.qfb.ok{background:var(--okbg);color:var(--ok)}.qfb.bad{background:var(--dangerbg);color:var(--danger)}
+body.wp{background-size:cover;background-position:center;background-attachment:fixed}
+body.wp .top,body.wp .foot{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(8px)}
+@media (max-width:1100px){.schemes,.fg{grid-template-columns:1fr}#setp{grid-template-columns:180px 1fr}}
+.foot{display:flex;justify-content:space-between;align-items:center;padding:0 20px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.foot i{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ok);margin-right:6px}
+.foot i.demo{background:var(--warn)}
+[data-motion=off] *,[data-motion=off] *::before,[data-motion=off] *::after{animation:none!important;transition:none!important}
+[data-motion=off] .check circle,[data-motion=off] .check path{stroke-dashoffset:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.check circle,.check path{stroke-dashoffset:0}}
+@media (max-height:760px){.screen{padding-top:14px}h1{font-size:26px}.big{font-size:92px}.srcbig{font-size:30px}.dst{height:68px;font-size:24px}.drop{min-height:150px}}
+
+/* ============ 质感层：环境光 + 液态玻璃浮层（参考 Kiro Crew Glass 四层配方：tint / 上下亮带 / 侧亮边 / 外沿暗缝，无外描边） ============ */
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+ background:radial-gradient(900px 520px at 8% -12%,var(--glow1),transparent 62%),radial-gradient(760px 480px at 102% 4%,var(--glow2),transparent 58%),radial-gradient(700px 420px at 50% 115%,var(--glow1),transparent 60%)}
+#app{position:relative;z-index:1}
+.glass,.top,.foot,#drawer,.dlg,#toastWrap,.pop{background:var(--glass-tint);-webkit-backdrop-filter:blur(16px) saturate(160%);backdrop-filter:blur(16px) saturate(160%);
+ box-shadow:inset 0 1px 0 var(--glass-band),inset 0 -1px 0 var(--glass-edge),0 0 0 .5px var(--hair)}
+.top{border-bottom:0;box-shadow:inset 0 -1px 0 var(--line)}
+.foot{border-top:0;box-shadow:inset 0 1px 0 var(--line);font-variant-numeric:tabular-nums}
+.dlg,.pop{box-shadow:inset 0 1px 0 var(--glass-band),inset 0 -1px 0 var(--glass-edge),0 0 0 .5px var(--hair),0 24px 60px rgba(20,14,40,.22)}
+#toastWrap{color:var(--ink);font-weight:600;border-radius:14px;box-shadow:inset 0 1px 0 var(--glass-band),0 0 0 .5px var(--hair),0 12px 30px rgba(20,14,40,.2)}
+#drawer{border-right:0}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.glass,.top,.foot,#drawer,.dlg,#toastWrap,.pop{background:var(--card)}}
+@media (prefers-reduced-transparency:reduce){.glass,.top,.foot,#drawer,.dlg,#toastWrap,.pop{background:var(--card);backdrop-filter:none;-webkit-backdrop-filter:none}}
+#scrim{background:rgba(16,10,30,.32);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+/* 品牌与步骤 */
+:root{--accb:#4f7bff}[data-theme=dark]{--accb:#5b82ff}
+.brand{font-family:var(--en);font-weight:700;letter-spacing:.2px;gap:10px;font-size:15.5px}
+.brand img{width:30px;height:30px;border-radius:8px;box-shadow:0 3px 10px rgba(20,30,80,.28),0 0 0 .5px rgba(0,0,0,.25)}
+/* 步骤条：图标圆片 + 文字；当前步渐变实心发光，已完成步淡色底打勾，未到步描边 */
+.steps{gap:4px}
+.st{height:40px;padding:0 14px 0 6px;border-radius:20px;gap:9px;font-size:14.5px;transition:background .18s,color .18s,box-shadow .18s}
+.st .n{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);color:var(--mute);transition:all .2s}
+.st .n svg{width:15px;height:15px}
+.st.on{background:var(--accbg);color:var(--acc);box-shadow:none}
+.st.on .n{border:0;color:#fff;background:linear-gradient(135deg,var(--accfill),var(--accb));box-shadow:0 0 0 4px color-mix(in srgb,var(--accfill) 18%,transparent),0 4px 12px color-mix(in srgb,var(--accfill) 40%,transparent)}
+.st.done{color:var(--ink)}
+.st.done .n{border-color:transparent;background:color-mix(in srgb,var(--accfill) 16%,var(--card));color:var(--acc)}
+.st.done .n svg{width:14px;height:14px;stroke-width:3}
+.st:not(:disabled):hover{background:var(--accbg)}
+.st:disabled{opacity:.55}
+.sep{width:30px;height:2px;border-radius:2px;background:var(--line);position:relative;overflow:hidden}
+.sep.done{background:linear-gradient(90deg,var(--accfill),var(--accb))}
+/* 按钮：主按钮渐变 + 内高光；次按钮软表面；按下有回弹 */
+.btn{border-radius:10px;background:var(--card);border-color:var(--line);transition:transform .16s cubic-bezier(.2,.7,.2,1),box-shadow .16s,border-color .16s,color .16s,background .16s}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(20,14,40,.08);border-color:color-mix(in srgb,var(--acc) 45%,var(--line));color:var(--acc)}
+.btn:active{transform:translateY(0) scale(.98)}
+.btn.primary,[data-theme=dark] .btn.primary{color:#fff;border:0;background:linear-gradient(180deg,color-mix(in srgb,var(--accfill) 82%,#fff),var(--accfill) 55%,color-mix(in srgb,var(--accfill) 86%,#000));
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.35),0 8px 22px color-mix(in srgb,var(--accfill) 38%,transparent)}
+.btn.primary:hover,[data-theme=dark] .btn.primary:hover{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--accfill) 74%,#fff),var(--accfill) 50%,color-mix(in srgb,var(--accfill) 92%,#000));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),0 12px 28px color-mix(in srgb,var(--accfill) 45%,transparent)}
+.btn.primary svg{transition:transform .2s}.btn.primary:hover svg{transform:translateX(3px)}
+.btn.danger{border-color:color-mix(in srgb,var(--danger) 55%,var(--line))}
+.btn.ghost:hover{box-shadow:none;transform:none}
+.uibtn{border-radius:9px;background:var(--card);transition:border-color .16s,color .16s}
+.ib{border-radius:10px;transition:background .16s,color .16s}
+.seg2{border-radius:12px;padding:3px;gap:2px;background:var(--card2)}
+.seg2 button{border-radius:9px;height:32px;transition:background .18s,color .18s,box-shadow .18s}
+.seg2 button.on,[data-theme=dark] .seg2 button.on{color:#fff;background:var(--accfill);box-shadow:0 4px 12px color-mix(in srgb,var(--accfill) 32%,transparent)}
+#setp nav button.on,[data-theme=dark] #setp nav button.on{color:#fff;background:var(--accfill)}
+#setp .sf .btn[data-act=saveset]{background:var(--accfill)!important;border-color:var(--accfill)!important;color:#fff!important}
+/* 卡片与表面 */
+.drop,.fcard,.chip,.lane,.cap,.rcard,.tbl,.fi2,.tj,.box,.sc,.fail{border-color:var(--line);background:var(--card)}
+.drop{border-radius:20px;transition:border-color .2s,background .2s,box-shadow .2s}
+.drop:hover,.drop.over{border-color:var(--acc);background:color-mix(in srgb,var(--card) 88%,var(--accfill));box-shadow:0 0 0 6px var(--accbg)}
+.fcard,.chip,.fi2,.tj,.lane{transition:border-color .16s,transform .16s,box-shadow .16s}
+.fcard:hover,.fi2:hover,.tj:hover{transform:translateY(-2px);box-shadow:var(--shadow)}
+.chip{border-radius:14px}
+.chip b{font-family:var(--sans)}
+.rcard{border-radius:22px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.rcard::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:linear-gradient(90deg,var(--accfill),#4f7bff,transparent)}
+.srcbig{letter-spacing:.5px}
+.dst{font-family:var(--en);font-weight:500;letter-spacing:0;background:var(--card2);border-radius:14px}
+td input{font-family:var(--en)}
+.fcard .nm,.lane .t span:first-child,.fi2 b,.tj .n,.gi span.en,.cap,kbd,.rnum,.info b,.tag{font-variant-numeric:tabular-nums}
+.gi span.en,.cap,.rnum{font-family:var(--en)}
+.tag{border-radius:8px;font-family:var(--sans)}
+.rbar{height:10px;background:var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
+.rbar b{background:linear-gradient(90deg,color-mix(in srgb,var(--ok) 70%,#fff),var(--ok))}
+.rbar.w b{background:linear-gradient(90deg,color-mix(in srgb,var(--warn) 70%,#fff),var(--warn))}
+.rbar.r b{background:linear-gradient(90deg,color-mix(in srgb,var(--danger) 70%,#fff),var(--danger))}
+.prog .pb,.seg i{background:var(--card2);box-shadow:inset 0 0 0 1px var(--line)}
+.prog .pb b,.seg i b{background:linear-gradient(90deg,var(--accfill),#4f7bff)}
+/* 大号百分比：OpenMono 数字 + 品牌渐变 + 数字滚动 */
+.big{font-family:var(--en);font-weight:700;letter-spacing:-4px;background:linear-gradient(180deg,var(--acc),color-mix(in srgb,var(--accfill) 55%,#4f7bff));-webkit-background-clip:text;background-clip:text;color:transparent}
+.big small{letter-spacing:0;font-weight:500}
+.num{font-family:var(--en);font-variant-numeric:tabular-nums}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+h1{letter-spacing:.2px}
+.check circle,.check path{stroke:var(--ok)}
+.rfoot{border-top:0;margin-top:12px;padding:10px 12px;border-radius:16px}
+
+/* ============ Kiro Crew 风格（最终覆盖）：浅色纯白底、细边框、实色面板；玻璃只留给浮动的小东西（提示、弹出菜单） ============ */
+:root{--bg:#ffffff;--card:#ffffff;--card2:#f7f7f9;--ink:#1c1b22;--mute:#6e6c78;--line:#e9e8ee;--acc:#6b3ff0;--acc2:#5a2fe0;--accfill:#7c4dff;--accb:#a083ff;--accbg:rgba(124,77,255,.08);
+ --shadow:0 1px 2px rgba(20,18,30,.04),0 4px 14px rgba(20,18,30,.05);--panel:#fafafb}
+[data-theme=dark]{--bg:#19161d;--card:#211d25;--card2:#1c1922;--ink:#ecebf0;--mute:#938f9b;--line:#352f3d;--acc:#b18aff;--acc2:#c9adff;--accfill:#8e48ff;--accb:#a77bff;--accbg:rgba(178,127,255,.14);
+ --shadow:0 1px 2px rgba(0,0,0,.3),0 6px 18px rgba(0,0,0,.3);--panel:#1c1922}
+body::before{display:none}
+.top,.foot,#drawer,.dlg,.sheet.glass,.wz.glass,.rfoot.glass{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+.top{box-shadow:0 1px 0 var(--line)}
+.foot{background:var(--panel);box-shadow:0 -1px 0 var(--line)}
+#drawer{box-shadow:1px 0 0 var(--line),12px 0 40px rgba(20,18,30,.10)}
+.dlg{box-shadow:0 0 0 1px var(--line),0 24px 60px rgba(20,18,30,.18)}
+.sheet.glass,.wz.glass{box-shadow:0 0 0 1px var(--line),0 30px 80px rgba(20,18,30,.22)}
+.rfoot.glass{box-shadow:0 0 0 1px var(--line),var(--shadow)}
+.pop,#toastWrap{background:color-mix(in srgb,var(--card) 82%,transparent);-webkit-backdrop-filter:blur(14px) saturate(160%);backdrop-filter:blur(14px) saturate(160%)}
+.pop{box-shadow:0 0 0 1px var(--line),0 16px 40px rgba(20,18,30,.16)}
+#toastWrap{box-shadow:0 0 0 1px var(--line),0 10px 28px rgba(20,18,30,.16)}
+#scrim,#setp,#wiz{background:rgba(20,16,32,.28);-webkit-backdrop-filter:none;backdrop-filter:none}
+.btn.primary,[data-theme=dark] .btn.primary{background:linear-gradient(180deg,color-mix(in srgb,var(--accfill) 88%,#fff),var(--accfill));box-shadow:0 1px 0 rgba(255,255,255,.25) inset,0 4px 12px color-mix(in srgb,var(--accfill) 26%,transparent)}
+.btn.primary:hover,[data-theme=dark] .btn.primary:hover{background:linear-gradient(180deg,color-mix(in srgb,var(--accfill) 80%,#fff),color-mix(in srgb,var(--accfill) 92%,#000));box-shadow:0 1px 0 rgba(255,255,255,.3) inset,0 8px 20px color-mix(in srgb,var(--accfill) 32%,transparent)}
+.btn:hover{box-shadow:0 2px 8px rgba(20,18,30,.06)}
+.rcard{box-shadow:0 0 0 1px var(--line),var(--shadow);border:0}
+.rcard::before{background:linear-gradient(90deg,var(--accfill),var(--accb) 60%,transparent)}
+.prog .pb b,.seg i b,.sep.done{background:linear-gradient(90deg,var(--accfill),var(--accb))}
+.big{background-image:linear-gradient(180deg,var(--acc),var(--accb));-webkit-background-clip:text;background-clip:text;color:transparent}
+.st.on .n,.tile .tic,.oc.on .oi,.olist li::before,.flow4 div i,.handoff .hi,.sw.on,.oc .badge2,.mrec .m.best em{background:linear-gradient(135deg,var(--accfill),var(--accb))}
+.tile .tic,.handoff .hi,.st.on .n{box-shadow:0 4px 12px color-mix(in srgb,var(--accfill) 24%,transparent)}
+/* 选中时轻轻弹一下（代替整块重绘的闪烁） */
+@keyframes bump{0%{transform:scale(.965)}55%{transform:scale(1.015)}100%{transform:scale(1)}}
+.bump{animation:bump .26s cubic-bezier(.2,.7,.2,1)}
+.fcard{animation:none}.fcard.new{animation:pop .3s}
+.sheet,.wz{animation:none}
+.sheet.enter,.wz.enter{animation:pop .22s}
+.sbd,.wzb{animation:none}
+.sbd.fwd,.wzb.fwd{animation:slidein .24s cubic-bezier(.2,.7,.2,1)}
+@keyframes slideback{from{transform:translateX(-24px);opacity:0}}
+.sbd.bwd,.wzb.bwd{animation:slideback .24s cubic-bezier(.2,.7,.2,1)}
+/* 导入页底部：一张选项卡片，四个选项等宽一行，主按钮在右；窄窗口时按钮另起一行靠右 */
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:16px;padding:12px;border:1px solid var(--line);border-radius:18px;background:var(--panel);margin-top:6px}
+.chips{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-width:0}
+.chipw{min-width:0}
+.chip{width:100%;min-width:0;background:var(--card);border-radius:12px;min-height:54px;padding:7px 14px}
+.chip b{max-width:none;font-size:15px}
+.chip small{font-size:12.5px}
+.go{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.go .btn.primary{height:54px}
+.bar{grid-template-columns:1fr}
+.go{flex-direction:row-reverse;justify-content:space-between;align-items:center}
+.grp,.opts3,.thm,.pcards,details.adv,.schg,.schh{max-width:none}
+.drop{background:var(--panel)}
+.drop:not(.compact){min-height:260px}
+/* 设置首页：卡片更高、底部「常用」一行，填满不空 */
+.sheet{height:min(700px,92vh)}
+.tile{min-height:150px;padding:18px}
+.quick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:16px}
+.quick button{display:flex;align-items:center;gap:10px;text-align:left;border:1px solid var(--line);background:var(--panel);border-radius:14px;padding:12px 14px;font-weight:600;font-size:14px;transition:border-color .16s,background .16s}
+.quick button:hover{border-color:color-mix(in srgb,var(--acc) 40%,var(--line));background:var(--card)}
+.quick button svg{width:18px;height:18px;color:var(--acc);flex:none}
+.quick small{display:block;font-weight:400;color:var(--mute);font-size:12.5px}
+.hint2{margin:6px 4px 0;font-size:13px;color:var(--mute);line-height:1.55}
+@media (max-width:1100px){.quick{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ============ 顶栏：步骤条真正居中（左右两栏等宽），当前步胶囊滑动 ============ */
+.top{display:grid;grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);justify-content:stretch}
+.brand{justify-self:start}
+.tools{justify-self:end}
+.stepw{position:relative;justify-self:center}
+.steps{position:relative;z-index:1;gap:2px}
+.sind{position:absolute;left:0;top:50%;height:40px;margin-top:-20px;width:0;border-radius:20px;background:var(--accbg);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--accfill) 14%,transparent);opacity:0;pointer-events:none}
+.sind.ready{transition:transform .42s cubic-bezier(.16,1,.3,1),width .42s cubic-bezier(.16,1,.3,1),opacity .2s}
+.st{padding:0 15px 0 6px;font-size:14.5px;letter-spacing:.3px}
+.st.on,.st.on:not(:disabled):hover{background:transparent}
+.st:not(:disabled):not(.on):hover{background:color-mix(in srgb,var(--accbg) 55%,transparent)}
+.st .n{width:28px;height:28px;border:0;background:var(--card2);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.st .n svg{width:16px;height:16px}
+.st.on .n{box-shadow:0 0 0 3px color-mix(in srgb,var(--accfill) 16%,transparent),0 4px 12px color-mix(in srgb,var(--accfill) 30%,transparent)}
+.st.done .n{box-shadow:none;background:color-mix(in srgb,var(--accfill) 13%,var(--card))}
+.st:disabled{opacity:.6}
+.st:disabled .n{background:transparent}
+.sep{width:26px;margin:0 2px}
+.st .n.bump{animation:stepin .42s cubic-bezier(.16,1,.3,1)}
+@keyframes stepin{0%{transform:scale(.7) rotate(-12deg)}60%{transform:scale(1.08) rotate(2deg)}100%{transform:none}}
+
+/* ============ 导入页底部：四个选项一行，主按钮居中 ============ */
+.go,.bar .go{flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:2px 0}
+.go .btn.primary{min-width:min(440px,100%);justify-content:center;height:54px;border-radius:14px}
+.go .alt{text-align:center}
+.btn.primary:disabled{opacity:.5}
+
+/* ============ 浮层恢复 Kiro Crew 液态玻璃：弹窗、速记小游戏、设置、向导、历史抽屉、下拉菜单、提示
+   四层：半透明底色 + 上下亮带 + 左右亮边 + 外沿细线；页面本身保持纯白实色 ============ */
+:root{--g-tint:rgba(250,250,252,.66);--g-band:rgba(255,255,255,.75);--g-edge:rgba(255,255,255,.5);--g-hair:rgba(0,0,0,.09);--g-in:rgba(255,255,255,.58);--g-in2:rgba(255,255,255,.36);--g-shadow:0 24px 64px rgba(30,20,60,.20)}
+[data-theme=dark]{--g-tint:rgba(36,32,42,.62);--g-band:rgba(255,255,255,.14);--g-edge:rgba(255,255,255,.07);--g-hair:rgba(0,0,0,.55);--g-in:rgba(255,255,255,.055);--g-in2:rgba(255,255,255,.03);--g-shadow:0 24px 64px rgba(0,0,0,.5)}
+.dlg,.sheet,.sheet.glass,.wz,.wz.glass,#drawer,.pop,#toastWrap{
+ background:var(--g-tint);-webkit-backdrop-filter:blur(22px) saturate(170%);backdrop-filter:blur(22px) saturate(170%);
+ box-shadow:inset 0 1px 0 var(--g-band),inset 0 -1px 0 var(--g-edge),inset 1px 0 0 var(--g-edge),inset -1px 0 0 var(--g-edge),0 0 0 .5px var(--g-hair),0 0 0 1px color-mix(in srgb,var(--line) 60%,transparent),var(--g-shadow)}
+.pop{box-shadow:inset 0 1px 0 var(--g-band),0 0 0 .5px var(--g-hair),0 0 0 1px color-mix(in srgb,var(--line) 60%,transparent),0 16px 40px rgba(30,20,60,.16)}
+#toastWrap{box-shadow:inset 0 1px 0 var(--g-band),0 0 0 .5px var(--g-hair),0 10px 28px rgba(30,20,60,.16)}
+#drawer{border-right:0}
+/* 玻璃里面的卡片、按钮、输入框也半透明，才透得出质感；文字保持清楚 */
+.dlg,.sheet,.wz,#drawer,.pop{--card:var(--g-in);--bg:var(--g-in);--panel:var(--g-in2);--card2:var(--g-in2)}
+.dlg th,.sheet th,.wz th{background:var(--g-tint)}
+/* 遮罩：浅一点，后面的页面还能隐约看到 */
+#modal{background:rgba(24,18,40,.20)}
+#scrim,#setp,#wiz{background:rgba(24,18,40,.20)}
+[data-theme=dark] #modal,[data-theme=dark] #scrim,[data-theme=dark] #setp,[data-theme=dark] #wiz{background:rgba(0,0,0,.42)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.dlg,.sheet,.wz,#drawer,.pop,#toastWrap{background:var(--card)}.dlg,.sheet,.wz,#drawer,.pop{--card:#fff;--bg:#fff;--panel:#fafafb;--card2:#f7f7f9}}
+@media (prefers-reduced-transparency:reduce){.dlg,.sheet,.wz,#drawer,.pop,#toastWrap{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* 弹窗进出：轻微上浮 + 缩放，弹簧缓动 */
+@keyframes dlgin{from{transform:translateY(10px) scale(.97);opacity:0}}
+@keyframes fadein{from{opacity:0}}
+.dlg{animation:dlgin .32s cubic-bezier(.16,1,.3,1);border-radius:20px}
+#modal.on{animation:fadein .2s}
+.sheet.enter,.wz.enter{animation:dlgin .34s cubic-bezier(.16,1,.3,1)}
+.pop{animation:dlgin .22s cubic-bezier(.16,1,.3,1);border-radius:16px}
+
+/* ============ 速记小游戏 ============ */
+.qz .qw{font-family:var(--en);letter-spacing:.5px;animation:fadein .3s}
+.qopts button{background:var(--g-in);border-color:color-mix(in srgb,var(--line) 80%,transparent);transition:transform .16s cubic-bezier(.2,.7,.2,1),border-color .16s,background .16s,box-shadow .16s;animation:dlgin .32s cubic-bezier(.16,1,.3,1) backwards}
+.qopts button:nth-child(2){animation-delay:.04s}.qopts button:nth-child(3){animation-delay:.08s}.qopts button:nth-child(4){animation-delay:.12s}
+.qopts button:hover:not(:disabled){transform:translateY(-1px);border-color:color-mix(in srgb,var(--acc) 50%,var(--line));box-shadow:0 6px 16px rgba(30,20,60,.08)}
+.qopts button:disabled{cursor:default}
+.qopts button b{font-family:var(--en);display:inline-grid;place-items:center;width:22px;height:22px;border-radius:7px;background:var(--g-in2);box-shadow:inset 0 0 0 1px var(--line);font-size:12.5px;opacity:1!important;color:var(--mute)}
+.qopts button.right{animation:bump .34s cubic-bezier(.2,.7,.2,1)}
+.qopts button.wrong{animation:shake .38s cubic-bezier(.36,.07,.19,.97)}
+@keyframes shake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
+.qfb{background:var(--g-in2);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--line) 70%,transparent);color:var(--mute);text-align:center;transition:background .2s,color .2s}
+.qfb.ok{box-shadow:none}.qfb.bad{box-shadow:none}
+/* 一键更新 */
+.conn.upd{color:var(--acc);border-color:color-mix(in srgb,var(--accfill) 40%,var(--line));background:var(--accbg);animation:bump .4s cubic-bezier(.2,.7,.2,1)}
+.conn.upd .dotc{animation:pulse 1.6s infinite}
+.dlg.upd h3{font-size:21px}
+.ulist{display:flex;flex-direction:column;gap:8px;margin:4px 0}
+.urow{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:12px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.urow.best{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--ok) 55%,var(--line))}
+.urow b{display:block;font-size:14.5px;word-break:break-all}
+.urow small{display:block;color:var(--mute);font-size:12.5px;margin-top:2px}
+.urow .sp{flex:1}
+.urow .tag{flex:none;white-space:nowrap}
+.lead2{font-weight:600;font-size:14px;margin-top:4px}
+.dlg.upd .olist{margin:0}
+.dlg.upd details.adv{margin:0}
+.uspin{display:flex;justify-content:center;padding:6px 0 2px}.uspin .spin{width:30px;height:30px;border-width:3px}
+.wz .segc{flex-wrap:wrap;justify-content:center}
+/* 文件名里数字和中文挨着，用同一种系统字体，避免一半等宽一半不等宽 */
+.lane .t span:first-child,.fcard .nm,.tj .n,.fi2 b,.pathv{font-family:"Microsoft YaHei UI","Segoe UI","PingFang SC",sans-serif}
+</style>
+<link rel="stylesheet" href="refine.css">
+<link rel="stylesheet" href="slots.css">
+<link rel="stylesheet" href="assistant-picker.css">
+<link rel="stylesheet" href="desktop.css">
+<link rel="stylesheet" href="task-tools.css">
+<link rel="stylesheet" href="appearance.css">
+<link rel="stylesheet" href="panels.css">
+<link rel="stylesheet" href="floating.css">
+<link rel="stylesheet" href="responsive.css">
+<link rel="stylesheet" href="history.css">
+<script src="desktop.js" defer></script>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="brand"><img src="icon.png" alt="" width="30" height="30"><span>CADTrans</span></div>
+    <div class="stepw"><span class="sind" id="sind" aria-hidden="true"></span><nav class="steps" id="steps" aria-label="步骤"></nav></div>
+    <div class="tools">
+      <button class="conn upd" id="updpill" data-act="updopen" title="查看便携版副本" hidden></button>
+      <button class="conn" id="conn" data-act="conn" hidden></button>
+      <button class="ib" data-act="drawer" title="历史任务" aria-label="历史任务"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="badge" id="jbadge" hidden></span></button>
+      <button class="ib" data-act="theme" title="切换主题" aria-label="切换主题"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
+      <button class="ib" data-act="quiz" title="速记小游戏（工程词汇）" aria-label="速记小游戏"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10v4M6 12h4"/><circle cx="16" cy="11" r="1"/><circle cx="18" cy="13" r="1"/></svg></button>
+      <button class="ib" data-act="settings" title="设置" aria-label="设置"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+    </div>
+  </header>
+  <main id="stage">
+    <section class="screen" id="s0" aria-label="导入"></section>
+    <section class="screen" id="s1" aria-label="翻译"></section>
+    <section class="screen" id="s2" aria-label="审阅"></section>
+    <section class="screen" id="s3" aria-label="交付"></section>
+  </main>
+  <footer class="foot"><span><i id="mdot"></i><span id="mtext"></span></span><span class="r"><span id="sysmon"></span><span id="version">v1.1.9</span></span></footer>
+</div>
+<div id="scrim" data-act="closeAll"></div>
+<aside id="drawer" aria-label="历史任务" inert></aside>
+<div id="setp" role="dialog" aria-modal="true" aria-label="设置"></div>
+<div id="wiz" role="dialog" aria-modal="true" aria-label="入门向导"></div>
+<div id="modal" role="dialog" aria-modal="true"></div>
+<input type="file" id="wpIn" accept="image/*" hidden>
+<div id="toastWrap" role="status"></div>
+<input type="file" id="fileIn" multiple accept=".dwg,.xlsx,.xlsm,.csv,.tsv,.txt,.md,.markdown" hidden>
+<input type="file" id="gloIn" multiple accept=".xlsx,.xlsm,.csv,.tsv,.txt,.md,.markdown" hidden>
+
+<script src="floating.js"></script>
+<script src="panels.js"></script>
+<script src="assistants.js"></script>
+<script src="assistant-config.js"></script>
+<script src="assistant-search.js"></script>
+<script src="flow.js"></script>
+<script src="guide.js"></script>
+<script src="appearance.js"></script>
+<script src="task-tools.js"></script>
+<script src="history.js"></script>
+<script src="review-navigation.js"></script>
+<script src="workflow.js"></script>
+<script>
+'use strict';
+const $=s=>CADFloat.find(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const IC={
+ dwg:'<svg class="fi" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 14l2-2 2 2 2-3"/></svg>',
+ xls:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16"/></svg>',
+ doc:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h7M9 16h7"/></svg>',
+ up:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>',
+ x:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+ trash:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></svg>',
+ arrow:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+ folder:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>'
+};
+const ST={queued:'排队中',running:'进行中',waiting_ai:'外部 AI 协作中',waiting_finalize:'待校对生成',done:'已生成',error:'出错',canceled:'已取消',interrupted:'已中断'};
+/* 目标语言：中文图纸可译成这些语言（与后端 lang.go 一致），方向值写成 zh2vi 这类 */
+const LANGS=[['en','英语','英'],['vi','越南语','越'],['th','泰语','泰'],['id','印尼语','印尼'],['ms','马来语','马来'],['ru','俄语','俄'],['es','西班牙语','西'],['fr','法语','法'],['pt','葡萄牙语','葡']];
+const DIRS={auto:'自动识别',en2zh:'英文 → 中文'};LANGS.forEach(([c,n])=>{DIRS['zh2'+c]='中文 → '+n});
+function langOf(code){return LANGS.find(x=>x[0]===(code||'en'))||LANGS[0]}
+function jobDirLbl(j){if(!j||!j.direction||j.direction==='auto')return '';if(j.direction==='en2zh')return '英译中';return '中译'+langOf(j.target)[2]}
+const ENGS={api:'直连服务',external:'AI 助手',none:'只用词库'};
+
+const S={demo:true,jobs:[],cur:null,detail:null,view:0,lastStep:0,files:[],pop:null,drawer:false,
+ set:{direction:'zh2en',engine:'external',outDir:'',glossaries:[],useMemory:false,widthWarn:2},
+ edits:{},seen:{},rv:{mode:'card',filter:'att',q:'',idx:0,queue:[],page:0,lastId:null},busy:false,confirmDel:null,
+ gsrc:'all',prevSt:null,seenF:new Set(),notify:true,kwSort:'order',kw:[]};
+let PAGE=50;
+function save(k,v){try{localStorage.setItem('cadtrans.d1.'+k,v)}catch(e){}}
+function load(k){try{return localStorage.getItem('cadtrans.d1.'+k)}catch(e){return null}}
+
+/* ---------------- API (real) ---------------- */
+async function api(u,opt){
+  // 一键更新后旧程序已退出：这个页面不再发请求，也不再弹「Failed to fetch」
+  if(S.gone)return new Promise(()=>{});
+  let r;try{r=await fetch(u,opt)}catch(e){if(S.gone)return new Promise(()=>{});throw new Error('连不上 CADTrans，程序可能已关掉或正在重开')}
+  const t=await r.text();let d={};
+  try{d=t?JSON.parse(t):{}}catch(e){throw new Error(t||r.statusText||'请求响应异常')}
+  if(!r.ok)throw Object.assign(new Error(d.error||r.statusText),{status:r.status});return d;
+}
+/* ---------------- DEMO backend ---------------- */
+let seed=7;const rnd=()=>{seed=(seed*1664525+1013904223)%4294967296;return seed/4294967296};
+const PAIRS=[['报警输入','ALARM INPUT'],['报警输出','ALARM OUTPUT'],['厂区预制舱','PREFAB CABIN AREA'],['开关','SWITCH'],['逆变器','INVERTER'],['汇流箱','COMBINER BOX'],['箱式变压器','BOX-TYPE TRANSFORMER'],['断路器','CIRCUIT BREAKER'],['接地','EARTHING'],['电缆','CABLE'],['光伏组件','PV MODULE'],['监控系统','MONITORING SYSTEM'],['通信管理机','COMMUNICATION MANAGER'],['保护测控装置','PROTECTION & CONTROL DEVICE'],['电流互感器','CURRENT TRANSFORMER'],['电压互感器','VOLTAGE TRANSFORMER'],['就地','LOCAL'],['远方','REMOTE'],['备注','REMARKS'],['审核','EXAMINED BY'],['图号','DWG NO.'],['比例','SCALE'],['设计','DESIGNED BY'],['站用变','STATION SERVICE TRANSFORMER'],['直流屏','DC PANEL'],['事故照明','EMERGENCY LIGHTING'],['火灾报警','FIRE ALARM'],['电度表','ENERGY METER'],['控制电源','CONTROL POWER SUPPLY'],['合闸','CLOSE'],['分闸','OPEN'],['储能','ENERGY STORAGE'],['电气二次接线图','SECONDARY WIRING DIAGRAM'],['本图为示意图，以实际设备为准','THIS DRAWING IS SCHEMATIC; ACTUAL EQUIPMENT PREVAILS']];
+const PRE=[['1#','No.1 '],['2#','No.2 '],['3#','No.3 '],['4#','No.4 '],['',''],['主','MAIN '],['备用','SPARE ']];
+const SUF=[['',''],['回路',' CIRCUIT'],['柜',' CABINET'],['端子',' TERMINAL'],['信号',' SIGNAL']];
+const ORG=['AI','AI','AI','规则','术语表','记忆'];
+function srcW(s){let w=0;for(const c of s)w+=/[\u4e00-\u9fff]/.test(c)?1:.55;return w}
+function genEntries(n){
+  const out=[],used=new Set();let id=0,guard=0;
+  while(out.length<n&&guard++<9999){
+    const p=PAIRS[Math.floor(rnd()*PAIRS.length)],a=PRE[Math.floor(rnd()*PRE.length)],b=SUF[Math.floor(rnd()*SUF.length)];
+    const src=a[0]+p[0]+b[0];if(used.has(src))continue;used.add(src);
+    let dst=a[1]+p[1]+b[1];const unsure=rnd()<.12;
+    if(unsure)dst=dst.replace(/[AEIOU]/,m=>m.toLowerCase());
+    const w=dst.length*.55/srcW(src);
+    const e={id:id++,src:src,dst:dst,dstCore:dst,conf:unsure?+(.45+rnd()*.28).toFixed(2):+(.8+rnd()*.19).toFixed(2),count:1+Math.floor(rnd()*rnd()*30),origin:ORG[Math.floor(rnd()*ORG.length)],width:+w.toFixed(3),widthFactor:+(1/w).toFixed(3)};
+    const fl=[];if(w>=2)fl.push('超框');if(e.conf<(cv('reviewConf')??.75))fl.push('不确定');if(fl.length)e.flags=fl;
+    if(unsure)e.note='置信度偏低，建议人工确认术语';else if(e.origin==='术语表')e.note='来自术语表，已按表内译法';
+    out.push(e);
+  }
+  return out;
+}
+const DEMO={jobs:{},tick:null};
+function mkJob(o){
+  const j=Object.assign({id:'',name:'',created:'',direction:'zh2en',engine:'api',status:'done',stage:'',progress:1,eta:'',outDir:'D:\\图纸输出',fileCount:1,entryCount:0,err:'',files:[],entries:[],glossaries:[]},o);
+  j.fileCount=j.files.length;j.entryCount=j.entries.length;DEMO.jobs[j.id]={job:j,log:o.log||'',notesText:o.notesText||''};return j;
+}
+const NOTES='# 交付须知\n\n1. 核对原生表格的行列、文字位置和公式。可直接编辑已写入的文字单元格，复杂单元格请对照原图。\n2. 在 AutoCAD 中单独检查多重引线和外部参照。\n\n**最长的几条**\n- 3.0x｜`审核` → `EXAMINED BY`\n- 2.8x｜`会签` → `COUNTERSIGNED`';
+function fnm(n){return {src:'D:\\工程\\'+n,name:n,ver:'2018',status:'已提取',progress:1,stage:'已提取',ents:1000+Math.floor(rnd()*3000),toTrans:0,replaced:0,failed:0,residual:0,mismatch:0}}
+function demoInit(){
+  mkJob({id:'20261209-141945-860',name:'演示 · 升压站电气二次图 等3个',created:'2026-12-09 14:19:45',status:'waiting_finalize',stage:'AI 翻译已全部完成，等待用户校对与确认回写',progress:.95,eta:'待确认回写',outDir:'D:\\图纸输出\\b',
+    files:['演示-升压站二次图.dwg','演示-端子排接线图.dwg','演示-保护配置图.dwg'].map(fnm),entries:genEntries(360),glossaries:['演示-电气术语表.md'],
+    log:'14:19:45 == 提取文字 [1/3]\n14:19:49 提取出 3636 处文字\n14:19:50 == AI 翻译 第 1/6 批\n14:20:12 AI 翻译已全部完成，等待用户校对与确认回写\n'});
+  const o2=genEntries(120);
+  mkJob({id:'20261209-141931-719',name:'演示-保护配置图.dwg',created:'2026-12-09 14:19:31',status:'done',stage:'完成',progress:1,eta:'已完成',outDir:'D:\\图纸输出\\a',files:[Object.assign(fnm('演示-保护配置图.dwg'),{outFiles:['D:\\图纸输出\\a\\演示-保护配置图_EN_自然折行版.dwg','D:\\图纸输出\\a\\演示-保护配置图_EN_字宽压缩版.dwg','D:\\图纸输出\\a\\演示-保护配置图_翻译对照表.xlsx']})],entries:o2,notesText:NOTES,log:'14:19:31 完成\n'});
+  mkJob({id:'20261209-142003-976',name:'演示-控制回路图.dwg',created:'2026-12-09 14:20:03',status:'canceled',stage:'已取消',progress:0,eta:'',files:[Object.assign(fnm('演示-控制回路图.dwg'),{status:'失败',progress:.35,err:'context canceled',stage:'提取出错: context canceled'})],log:'14:20:03 == 提取文字 [1/1]\n14:20:05 用户强制中断了任务\n14:20:05 context canceled\n'});
+  mkJob({id:'20261209-130512-300',name:'110kV升压站保护配置图.dwg',created:'2026-12-09 13:05:12',status:'error',stage:'AI 接口无响应',progress:.5,eta:'',err:'连接 AI 接口失败：dial tcp 127.0.0.1:18997: connectex: 由于目标计算机积极拒绝，无法连接。',files:[Object.assign(fnm('110kV升压站保护配置图.dwg'),{progress:1})],log:'13:05:12 == 提取文字 [1/1]\n13:05:20 == AI 翻译 第 1/3 批\n13:05:50 连接 AI 接口失败：dial tcp 127.0.0.1:18997: connectex: 由于目标计算机积极拒绝，无法连接。\n'});
+  S.set.outDir='D:\\图纸输出';
+  S.set.glossaries=['演示-电气术语表.md'];
+  DEMO.tick=setInterval(demoTick,550);
+}
+const nowT=()=>new Date().toTimeString().slice(0,8);
+function dlog(id,t){DEMO.jobs[id].log+=nowT()+' '+t+'\n'}
+function demoTick(){
+  Object.values(DEMO.jobs).forEach(d=>{
+    const j=d.job;
+    if(j.status==='running'||j.status==='queued'){
+      j.status='running';const before=j.progress;
+      j.progress=Math.min(j.fin?1:.95,j.progress+.025+rnd()*.03);
+      j.files.forEach((f,i)=>{f.progress=clamp(j.progress/.35-i*.12,0,1)});
+      if(j.fin){j.stage='模拟生成 DWG';j.eta='生成中'}
+      else if(j.progress<.35){j.stage='AutoCAD 后台解析文字';j.eta='约 '+Math.ceil((.35-j.progress)*40)+' 秒'}
+      else if(j.progress<.9){j.stage='AI 翻译中';j.eta='约 '+Math.ceil((.95-j.progress)*50)+' 秒'}
+      else {j.stage='复核术语与宽度';j.eta='即将完成'}
+      if(Math.floor(before*10)!==Math.floor(j.progress*10))dlog(j.id,j.stage+' '+Math.round(j.progress*100)+'%');
+      if(j.progress>=(j.fin?1:.95)){
+        if(j.fin){j.status='done';j.stage='完成';j.eta='已完成';j.progress=1;
+          j.files.forEach(f=>{
+            const nm=f.name.replace(/\.dwg$/i,'');
+            f.out=j.outDir+'\\'+nm+'_EN.dwg';f.outFiles=[f.out,j.outDir+'\\'+nm+'_翻译对照表.xlsx'];
+            f.checks=[{path:f.out,name:'智能排版',verified:true}];
+          });
+          d.notesText=NOTES;dlog(j.id,'完成');j.fin=false}
+        else{j.status='waiting_finalize';j.stage='AI 翻译已全部完成，等待用户校对与确认回写';j.eta='待确认回写';
+          if(!j.entries.length){j.entries=genEntries(40*j.files.length+Math.floor(rnd()*30))}
+          j.entryCount=j.entries.length;dlog(j.id,j.stage)}
+      }
+    }
+  });
+}
+async function demoApi(u,opt){
+  await new Promise(r=>setTimeout(r,60));
+  const url=new URL(u,'http://x/');const p=url.pathname,id=url.searchParams.get('id');
+  const body=opt&&opt.body&&typeof opt.body==='string'?JSON.parse(opt.body):{};
+  if(p==='/api/jobs'&&!opt)return Object.values(DEMO.jobs).map(d=>sum(d.job)).sort((a,b)=>a.created<b.created?1:-1);
+  if(p==='/api/jobs'){
+    const nid=new Date().toISOString().replace(/[-:T]/g,'').slice(0,14)+'-'+Math.floor(rnd()*900+100);
+    const fs=body.files.map(x=>fnm(x.split(/[\\/]/).pop()));fs.forEach(f=>{f.progress=0;f.status='排队'});
+    mkJob({id:nid,handoffId:body.handoffId,name:fs[0].name+(fs.length>1?' 等'+fs.length+'个':''),created:new Date().toLocaleString('sv'),status:'running',stage:'排队中',progress:0,eta:'准备中',outDir:body.outDir,files:fs,direction:body.direction,engine:body.engine,glossaries:body.glossaries||[],log:nowT()+' 任务已创建\n'});
+    return {id:nid};
+  }
+  const d=DEMO.jobs[id||body.id];
+  if(p==='/api/job')return JSON.parse(JSON.stringify(d));
+  if(p==='/api/job/update'){
+    Object.keys(body.edits||{}).forEach(k=>{const e=d.job.entries.find(x=>String(x.id)===k);if(e){e.dstCore=body.edits[k];e.dst=body.edits[k];e.origin='人工';e.width=+(e.width*(e.dstCore.length/Math.max(1,e._o||e.dstCore.length))).toFixed(3)}});
+    d.job.revision=CADFlow.revision(d.job)+1;d.job.status='waiting_finalize';
+    return {ok:true,status:d.job.status,revision:d.job.revision,updated:Object.keys(body.edits||{}).length};
+  }
+  if(p==='/api/job/finalize'){d.job.fin=true;d.job.status='running';d.job.progress=.95;dlog(d.job.id,'开始回写 DWG');return {}}
+  if(p==='/api/job/cancel'){d.job.status='canceled';d.job.stage='已取消';dlog(d.job.id,'用户强制中断了任务');return {}}
+  if(p==='/api/job/retry'){d.job.status='running';d.job.progress=0;d.job.err='';d.job.files.forEach(f=>{f.err='';f.status='排队';f.progress=0});dlog(d.job.id,'重试');return {}}
+  if(p==='/api/job/delete-preview'||p==='/api/job/delete')return CADHistory.demo(url,body,d);
+  if(p==='/api/job/open-folder'||p==='/api/open')return {};
+  if(p==='/api/pick'){const k=url.searchParams.get('kind');
+    if(k==='dwg')return {paths:['D:\\工程\\升压站平面布置图.dwg','D:\\工程\\保护配置图.dwg']};
+    if(k==='glossary')return {paths:['D:\\术语\\电气二次专业术语.md']};
+    return {paths:['D:\\工程\\二期图纸']};}
+  if(p==='/api/scan-dir')return {files:['D:\\工程\\二期图纸\\A-01 总平面图.dwg','D:\\工程\\二期图纸\\A-02 配电室布置图.dwg','D:\\工程\\二期图纸\\A-03 电缆沟剖面图.dwg']};
+  if(p==='/api/glossary-search'){
+    const q=String(body.q||'').toLowerCase();
+    const all=PAIRS.map((x,i)=>({zh:x[0],en:x[1],source:i%3?'术语表':'记忆库'}));
+    const src=all.filter(x=>body.source==='mem'?x.source==='记忆库':body.source==='glo'?x.source==='术语表':true);
+    const items=src.filter(x=>!q||x.zh.toLowerCase().includes(q)||x.en.toLowerCase().includes(q));
+    return {items,matchedCount:items.length,total:all.length,totalMem:all.filter(x=>x.source==='记忆库').length,totalGlo:all.filter(x=>x.source==='术语表').length};
+  }
+  if(p==='/api/drawing-keywords'){
+    const d2=DEMO.jobs[id];const es=d2?d2.job.entries:[];
+    return {items:es.slice(0,80).map((e,i)=>({src:e.src,dst:e.dstCore,count:e.count,index:i+1}))};
+  }
+  if(p==='/api/system-stats')return {cpuPct:12,memLoad:63,memAvailGB:5.8,memTotalGB:15.7,isMemLow:false,hasNvidia:false,gpuDesc:'演示'};
+  if(!DEMO.cfg)DEMO.cfg={acadPath:'',outVersion:'same',codepage:936,direction:'zh2en',engine:'external',baseUrl:'https://api.deepseek.com/v1',apiKey:'',model:'deepseek-flash',jsonMode:true,temperature:.2,batchSize:60,concurrency:3,reviewConf:.75,widthWarn:2,extraPrompt:'',glossaries:[],useMemory:true,fixFonts:true,outputDir:'D:\\图纸输出',timeoutMin:30,memWarnPercent:85,autoThrottle:true,widthMode:'auto',widthPreset:.85,backupLayer:false,cloudAutoMem:true,fontFamily:'system',glassOpacity:.88,markReview:true,layoutSchemes:['smart'],layoutSchemesEnZh:['smart'],desktopNotify:true};
+  if(p==='/api/info')return {settings:JSON.parse(JSON.stringify(DEMO.cfg)),acads:['C:\\Program Files\\Autodesk\\AutoCAD 2024\\accoreconsole.exe'],exe:'D:\\CADTrans\\CADTrans.exe',dataDir:'D:\\CADTrans\\CADTrans_data',workRoot:'D:\\CADTrans\\CADTrans_data\\work',memCount:1240,hasWallpaper:false,version:'1.1.9',activeAcad:'AutoCAD 2024',mcpClient:DEMO.client||''};
+  if(p==='/api/settings'){if(opt&&opt.method==='POST')DEMO.cfg=body;return JSON.parse(JSON.stringify(DEMO.cfg))}
+  if(p==='/api/test-ai')return {sample:'TERMINAL BLOCK WIRING DIAGRAM'};
+  if(p==='/api/detect-local-models')return {models:[{source:'Ollama',name:'qwen2.5:7b',size:'4.7 GB',url:'http://127.0.0.1:11434/v1'}]};
+  if(p==='/api/quiz-question'){const k=Math.floor(rnd()*PAIRS.length);const opts=[PAIRS[k][1]];while(opts.length<4){const o=PAIRS[Math.floor(rnd()*PAIRS.length)][1];if(!opts.includes(o))opts.push(o)}
+    const sh=opts.map(o=>[rnd(),o]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);return {question:PAIRS[k][0],options:sh,answerIndex:sh.indexOf(PAIRS[k][1]),category:'电气二次',source:'演示词库',poolSize:PAIRS.length}}
+  if(p==='/api/wallpaper')return {};
+  return {};
+}
+function sum(j){return {id:j.id,revision:CADFlow.revision(j),handoffId:j.handoffId,name:j.name,created:j.created,direction:j.direction,target:j.target||'',status:j.status,stage:j.stage,progress:j.progress,eta:j.eta,outDir:j.outDir,fileCount:j.files.length,entryCount:j.entries.length,err:j.err||''}}
+const call=(u,o)=>S.demo?demoApi(u,o):api(u,o);
+
+/* ---------------- 数字滚动（参考 ui-vault cmp-number-ticker：rAF + easeOut，tabular 数字，只读终值，减弱动效时直接落值） ---------------- */
+const TICK={};
+const fmtN=n=>new Intl.NumberFormat('en-US').format(n);
+const noMotion=()=>document.documentElement.dataset.motion==='off'||(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+function tickTo(el,to,key,dur){
+  if(!el)return;to=Math.round(+to||0);
+  const from=key&&TICK[key]!=null?TICK[key]:(el._tv!=null?el._tv:0);
+  if(el._to===to&&el._tv!=null)return;el._to=to;
+  cancelAnimationFrame(el._raf);
+  if(noMotion()||from===to){el._tv=to;if(key)TICK[key]=to;el.textContent=fmtN(to);return}
+  const t0=performance.now(),d=dur||Math.min(1200,500+Math.abs(to-from)*12);
+  const step=now=>{const k=Math.min(1,(now-t0)/d),e=1-Math.pow(1-k,3),v=from+(to-from)*e;
+    el.textContent=fmtN(Math.round(v));el._tv=v;if(key)TICK[key]=v;
+    if(k<1)el._raf=requestAnimationFrame(step);else{el._tv=to;if(key)TICK[key]=to;el.textContent=fmtN(to)}};
+  el._raf=requestAnimationFrame(step);
+}
+function tickAll(root){(root||document).querySelectorAll('[data-tick]').forEach(el=>tickTo(el,+el.dataset.tick,el.dataset.tk||null))}
+
+/* ---------------- helpers ---------------- */
+function toast(t){const e=$('#toastWrap');e.textContent=t;e.classList.add('on');clearTimeout(toast._t);toast._t=setTimeout(()=>e.classList.remove('on'),2800)}
+function fmtSize(n){if(!n&&n!==0)return 'DWG 图纸';return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function base(p){return String(p).split(/[\\/]/).pop()}
+function jobStep(j){if(!j)return 0;if(j.status==='done')return 3;if(j.status==='waiting_finalize')return 2;return 1}
+function curJob(){return S.detail?.job?.id===S.cur?S.detail.job:null}
+function curSum(){return S.jobs.find(j=>j.id===S.cur)||null}
+function stClass(s){return s==='done'?'s-done':(s==='error'||s==='canceled'||s==='interrupted')?'s-error':s==='waiting_finalize'?'s-wait':'s-run'}
+function prep(job){
+  const warn=S.set.widthWarn||2;
+  (job.entries||[]).forEach(e=>{
+    e._src=CADFlow.sourceText(e);
+    e._core=e.dstCore!=null?String(e.dstCore):String(e.dst==null?'':e.dst).trim();
+    let f=Array.isArray(e.flags)?e.flags.slice():(e.flags?String(e.flags).split(/[,，\s]+/).filter(Boolean):[]);
+    if((e.width||0)>=warn&&!f.some(x=>x.includes('超框')))f.push('超框');
+    if(typeof e.conf==='number'&&e.conf<(cv('reviewConf')??.75)&&!f.includes('不确定'))f.push('不确定');
+    if(!e._core.trim()&&!f.includes('未翻译'))f.push('未翻译');
+    e._f=f;e._att=f.length>0;
+  });
+}
+const ents=()=>{const j=curJob();return j&&j.entries?j.entries:[]};
+const curText=e=>S.edits[e.id]!=null?S.edits[e.id]:e._core;
+const ratioOf=e=>{const t=curText(e);const w=e.width||0;return e._core.length?w*t.length/e._core.length:w};
+const rcls=r=>r>=2?'r':r>1?'w':'';
+const nEdits=()=>Object.keys(S.edits).length;
+
+/* ---------------- shell render ---------------- */
+const SI=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const STEPI=[
+ SI('<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17.5v-6M9.5 14 12 11.5l2.5 2.5"/>'),
+ SI('<path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/>'),
+ SI('<path d="m3 17 2 2 4-4"/><path d="m3 7 2 2 4-4"/><path d="M13 6h8"/><path d="M13 12h8"/><path d="M13 18h8"/>'),
+ SI('<path d="M11 21.73a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73z"/><path d="M12 22V12"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="m7.5 4.27 9 5.15"/>')];
+const STEPDONE=SI('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+/* 当前步的底色是一块会滑动的胶囊，切换步骤时平滑移过去 */
+function placeInd(){
+  const w=document.querySelector('.stepw'),ind=$('#sind'),b=document.querySelector('#steps .st.on');
+  if(!w||!ind)return;
+  if(!b){ind.style.opacity=0;return}
+  const r=b.getBoundingClientRect(),q=w.getBoundingClientRect();
+  ind.style.width=r.width+'px';ind.style.transform=`translateX(${Math.round(r.left-q.left)}px)`;ind.style.opacity=1;
+  if(!ind.classList.contains('ready'))requestAnimationFrame(()=>requestAnimationFrame(()=>ind.classList.add('ready')));
+}
+function renderSteps(){
+  const names=['导入','翻译','审阅','交付'];const reach=S.cur?jobStep(curJob()||curSum()):-1;
+  let h='';
+  names.forEach((n,i)=>{
+    const done=S.cur&&i<reach&&i!==0||(i===0&&S.cur);
+    const dis=i>0&&(!S.cur||i>reach);
+    h+=`<button class="st ${i===S.view?'on':''} ${done&&i!==S.view?'done':''}" data-act="go" data-i="${i}" ${dis?'disabled':''} ${i===S.view?'aria-current="step"':''} title="第 ${i+1} 步：${n}"><span class="n">${done&&i!==S.view?STEPDONE:STEPI[i]}</span>${n}</button>`;
+    if(i<3)h+=`<span class="sep ${S.cur&&i<reach?'done':''}"></span>`;
+  });
+  if(S.stepsHtml!==h){S.stepsHtml=h;$('#steps').innerHTML=h;placeInd()}
+  if(S._sv!==undefined&&S._sv!==S.view){const n=document.querySelector('#steps .st.on .n');if(n)n.classList.add('bump')}
+  S._sv=S.view;
+  const act=S.jobs.filter(j=>['running','queued','waiting_ai','waiting_finalize'].includes(j.status)).length;
+  const b=$('#jbadge');b.hidden=!act;b.textContent=act;
+}
+function setView(i,force){
+  S.view=i;S.lastStep=S.cur?jobStep(curJob()||curSum()):0;
+  document.querySelectorAll('.screen').forEach((s,k)=>{s.inert=k!==i;s.className='screen '+(k===i?'on':k<i?'left':'right')});
+  renderSteps();renderScreen(i);
+  const f=document.querySelector('#s'+i+' [data-focus]');if(f&&force)f.focus();
+}
+function renderScreen(i){[renderImport,renderTranslate,renderReview,renderDeliver][i]()}
+
+/* ---------------- Step 1 import ---------------- */
+function chipHtml(k,label,val){return `<div class="chipw"><button class="chip ${S.pop===k?'open':''}" data-act="pop" data-k="${k}" aria-haspopup="true"><small>${label}</small><b>${esc(val)}</b></button>${S.pop===k?popHtml(k):''}</div>`}
+function popHtml(k){
+  if(k==='dir'){const ob=(x,t,sm)=>`<button class="opt ${S.set.direction===x?'sel':''}" data-act="setdir" data-v="${x}">${t}${sm?`<small>${sm}</small>`:''}</button>`;
+    return `<div class="pop dirpop"><h4>翻译方向</h4>${ob('auto','自动识别','中文图译英语，英文图译中文')}
+     <h4 class="sub4">中文图纸译成</h4><div class="lgrid">${LANGS.map(([c,n])=>ob('zh2'+c,n)).join('')}</div>
+     <h4 class="sub4">英文图纸</h4>${ob('en2zh','译成中文')}</div>`}
+  if(k==='eng')return `<div class="pop"><h4>翻译引擎</h4>${Object.keys(ENGS).map(x=>`<button class="opt ${S.set.engine===x?'sel':''}" data-act="seteng" data-v="${x}">${ENGS[x]}</button>`).join('')}<label class="opt"><input type="checkbox" data-act="mem" ${S.set.useMemory?'checked':''}> 使用翻译记忆</label></div>`;
+  if(k==='glo')return `<div class="pop"><h4>术语表（优先按表内译法）</h4>${S.set.glossaries.length?S.set.glossaries.map((g,i)=>`<div class="gl"><span title="${esc(g)}">${esc(base(g))}</span><button data-act="rmglo" data-i="${i}" aria-label="移除">${IC.x}</button></div>`).join(''):'<div class="gl"><span style="color:var(--mute)">还没有术语表</span></div>'}<button class="btn sm" style="margin-top:8px" data-act="addglo">＋ 添加术语表…</button></div>`;
+  if(k==='out')return `<div class="pop"><h4>输出位置</h4><input type="text" id="outIn" value="${esc(S.set.outDir)}" aria-label="输出目录" placeholder="例如 D:\\图纸输出"><button class="btn sm" data-act="pickout">${IC.folder} 选择文件夹…</button><button class="btn sm ghost" data-act="useoutdefault">用默认目录</button></div>`;
+  return '';
+}
+function renderImport(){
+  const n=S.files.length;
+  const glo=S.set.glossaries.length?S.set.glossaries.length+' 个':'未使用';
+  const ext=S.set.engine==='external';
+  if(S.handoff&&n){$('#s0').innerHTML=`<div class="wrap">${handoffHtml()}</div>`;return}
+  S.handoff=null;
+  const canApi=!S.demo&&apiReady();
+  const needsChoice=ext&&!S.demo&&!assistantChoice()&&!liveClient()&&!W.clients?.some(c=>c.current);
+  const useFiles=ext&&!S.demo&&prefersFiles();
+  const disabled=n&&!S.uploads&&!S.busy?'':'disabled';
+  const action=needsChoice?'data-act="wizard" data-w="2"':useFiles?'data-act="copypaste"':ext?'data-act="handoff"':'data-act="start"';
+  const caption=S.busy?'正在准备…':!ext?'开始翻译 '+n+' 张图':S.demo?'模拟交给助手':needsChoice?'选择本机助手':useFiles?'复制任务指令':'复制翻译指令';
+  const startBtn=`<button class="btn primary" ${action} data-focus ${needsChoice&&!S.busy?'':disabled}>${ext?needsChoice?ICS.plug.replace('<svg','<svg width="18" height="18"'):ICS.copy:''} ${caption} ${!ext?IC.arrow:''}</button>`;
+  const mainBtn=`<div class="import-actions">${startBtn}</div>${ext&&n&&canApi?'<span class="alt">或 <button data-act="startapi">使用已设置的翻译服务</button></span>':''}`;
+  $('#s0').innerHTML=`<div class="wrap">
+   <h1>${n?'已放入 '+n+' 张图纸':'把要翻译的图纸放进来'}</h1>
+   <p class="sub" id="importHint">${importHint()}</p>
+   <div class="drop ${n?'compact':''}" id="drop" tabindex="0" data-act="browse" role="button" aria-label="点击或拖放图纸">
+     ${IC.up}<div><b>拖放 DWG 图纸到这里</b><div class="sub" style="margin:0">术语表（.md / .xlsx 等）也可以一起拖进来 · 或点击选择</div></div>
+     <div class="row"><button class="btn sm" data-act="pickdwg">选择图纸</button><button class="btn sm" data-act="pickdir">${load('scanSub')==='no'?'仅扫本层':'选文件夹扫描'}</button><button class="btn sm" data-act="pastedir" title="选择文件夹、粘贴路径或设置子目录范围">粘贴路径 / 扫描选项</button>${n?'<button class="btn sm ghost" data-act="clearfiles">清空</button>':''}</div>
+   </div>
+   <div class="files">${n?S.files.map((f,i)=>`<div class="fcard ${S.seenF.has(f.path)?'':'new'}">${IC.dwg}<div><div class="nm" title="${esc(f.path)}">${esc(f.name)}</div><div class="sz">${fmtSize(f.size)}</div></div><button class="x" data-act="rmfile" data-i="${i}" aria-label="移除 ${esc(f.name)}">${IC.x}</button></div>`).join(''):`<div class="empty">${exampleLink()||'还没有图纸'}</div>`}</div>
+   <div class="bar"><div class="chips">${chipHtml('dir','翻译方向',DIRS[S.set.direction])}${chipHtml('eng','翻译方式',ENGS[S.set.engine]||S.set.engine)}${chipHtml('glo','术语表',glo)}${chipHtml('out','输出位置',S.set.outDir||'默认输出目录')}</div>
+   <div class="go">${mainBtn}</div></div></div>`;
+  S.files.forEach(f=>S.seenF.add(f.path));
+  $('#s0 .wrap').inert=S.busy;
+  const d=$('#drop');
+  d.ondragover=e=>{e.preventDefault();d.classList.add('over')};d.ondragleave=()=>d.classList.remove('over');
+  d.ondrop=e=>{e.preventDefault();d.classList.remove('over');handleFileObjs([...(e.dataTransfer.files||[])])};
+  d.onkeydown=e=>{if((e.key==='Enter'||e.key===' ')&&e.target===d){e.preventDefault();$('#fileIn').click()}};
+  const oi=$('#outIn');if(oi)oi.oninput=()=>{S.set.outDir=oi.value;syncStaged()};
+  syncStaged();
+}
+async function handleFileObjs(all){
+  S.uploads=(S.uploads||0)+1;renderImport();
+  try{
+    const batch=await CADFlow.upload(all,async(fd,valid)=>{
+      if(S.demo)return valid.map(f=>'D:\\拖入\\'+f.name);
+      return (await api('/api/upload',{method:'POST',body:fd})).paths;
+    });
+    for(const p of batch.glossaries)if(!S.set.glossaries.includes(p))S.set.glossaries.push(p);
+    addPaths(batch.dwg,batch.sizes);
+    if(batch.skipped)toast('已跳过 '+batch.skipped+' 个不支持的文件，请核对导入清单。');
+    else if(batch.glossaries.length)toast('已加入 '+batch.glossaries.length+' 个术语表');
+  }catch(e){toast('导入失败。'+e.message)}
+  finally{S.uploads--;if(S.view===0)renderImport()}
+}
+function addPaths(paths,sizes){paths.forEach(p=>{if(!S.files.some(f=>CADFlow.samePath(f.path,p)))S.files.push({path:p,name:base(p),size:sizes&&sizes[p]})});renderImport()}
+async function startJob(engOverride){
+  const engine=engOverride||S.set.engine;
+  if(engine==='external')return prefersFiles()?openFileTask():startHandoff();
+  if(S.busy||!canStart(engine))return;S.busy=true;renderImport();
+  if('Notification' in window&&Notification.permission==='default'){Notification.requestPermission().catch(()=>{})}
+  try{
+    if(!await finishSettings())throw new Error('请检查翻译设置');
+    const r=await call('/api/jobs',{method:'POST',body:JSON.stringify({files:S.files.map(f=>f.path),outDir:(S.set.outDir||'').trim(),direction:S.set.direction,engine,glossaries:S.set.glossaries,useMemory:S.set.useMemory})});
+    S.files=[];S.edits={};resetImport();renderConn();await clearStaged();await refreshJobs();await selectJob(r.id,1);
+  }catch(e){toast('创建任务失败：'+e.message)}
+  S.busy=false;if(S.view===0)renderImport();if(S.view===2)renderReview();
+}
+
+/* ---------------- Step 2 translate ---------------- */
+// 阶段：0 提取 / 1 翻译 / 2 回写 / 3 完成（按后台 stage 文字判断，文件名不参与）
+function phaseOf(j){
+  const s=String(j.stage||'').trim();
+  if(j.status==='done')return 3;
+  if(/^(回写|继续生成|正在回写|生成|写入可编辑副本|重新打开 DWG|导出|保存对照表|复检)/.test(s))return 2;
+  if(j.status==='queued'||/^(排队|提取|解析|AutoCAD)/.test(s))return 0;
+  return 1;
+}
+function lanePct(j,f,k,i){
+  const ph=phaseOf(j),p=j.progress||0;
+  if(j.status==='queued'&&ph===0)return 0;
+  if(f.err&&k>0&&!f.ents)return 0;
+  if(ph===2&&k===2){
+    if(f.status==='完成')return 1;
+    if(f.status==='正在回写')return clamp(f.progress||0,0,1);
+  }
+  if(k<ph)return 1;if(k>ph)return 0;
+  if(k===1)return clamp((p-.15)/.8,0,1);
+  const m=String(j.stage||'').match(/\[(\d+)\/(\d+)\]/);
+  if(m){const c=+m[1]-1;if(i<c)return 1;if(i>c)return 0;return k===0?(f.progress!=null?clamp(f.progress,0,1):.5):.5}
+  return k===0?(f.progress!=null?clamp(f.progress,0,1):clamp(p/.35,0,1)):clamp((p-.78)/.22,0,1);
+}
+function transTitle(j){
+  if(j.status==='waiting_ai')return '等待助手提交译文';
+  if(j.status==='waiting_finalize')return '译文待审阅';
+  if(j.status==='done')return '本次任务已结束';
+  if(j.status==='queued'&&phaseOf(j)!==2)return '排队等待中';
+  if(phaseOf(j)===2)return '正在生成 DWG，请稍候';
+  if(phaseOf(j)===0)return '正在提取图纸文字';
+  return j.engine==='external'?'正在准备待译文字':'正在翻译，请稍候';
+}
+function renderTranslate(){
+  const j=curJob();const el=$('#s1');
+  if(!j){el.innerHTML='<div class="wrap center"><h1>还没有进行中的任务</h1><p class="sub">先到「导入」放入图纸。</p></div>';return}
+  S.t1key=j.id+j.status+j.files.length;
+  const bad=['error','canceled','interrupted'].includes(j.status);
+  const pct=Math.round((j.progress||0)*100);
+  if(bad){
+    const reason=j.err||(j.files.find(f=>f.err)||{}).err||j.stage||'未知原因';
+    el.innerHTML=`<div class="wrap center"><h1>${ST[j.status]}</h1><p class="sub">${esc(j.name)}</p>
+    <div class="fail"><h2>${j.status==='error'?'翻译没有完成':j.status==='canceled'?'任务已取消':'任务被中断'}</h2><p>${j.status==='error'?esc(CADFlow.explanation(reason)):'任务停在了「'+esc(j.stage||'')+'」。请检查已有输出和日志，确认后再重试。'}</p><pre>${esc(reason)}</pre>
+    <div class="acts" style="justify-content:flex-start;margin-top:14px"><button class="btn primary" data-act="retry" data-focus>重试 ${IC.arrow}</button><button class="btn" data-act="taskfiles">逐图详情</button><button class="btn" data-act="logs">查看日志</button>${outFiles().length?'<button class="btn" data-act="openfolder">检查已有输出</button>':''}<button class="btn ghost" data-act="newjob">回到导入</button></div></div></div>`;return;
+  }
+  const aiHint=j.status==='waiting_ai'?`<p class="sub">请保持助手会话打开。如进度停住，请查看助手是否等待确认。<button class="btn sm ghost" data-act="resume">复制续译指令</button><button class="btn sm ghost" data-act="wizard" data-w="2">检查连接</button></p>`:'';
+  el.innerHTML=`<div class="wrap center"><h1 id="t-h1">${esc(transTitle(j))}</h1><p class="sub" id="t-sub"></p>${aiHint}
+   <div class="big" id="t-big"><span id="t-num" aria-hidden="true">0</span><small>%</small></div><span class="vh" role="status" aria-live="polite" id="t-sr"></span>
+   <div class="lanes">${j.files.map((f,i)=>`<div class="lane" id="ln${i}"><div class="t"><span title="${esc(f.name)}">${esc(f.name)}</span><span id="ln${i}s"></span></div><div class="segs">${['提取','翻译','回写'].map((n,k)=>`<div class="seg" id="sg${i}_${k}">${n}<i><b></b></i></div>`).join('')}</div></div>`).join('')}</div>
+   <p class="task-hint" id="t-slow" hidden>本地模型处理时间较长。可以继续等待，下次也可在设置中减小每批条数。</p>
+   <div class="task-links"><button class="btn sm" data-act="taskfiles">逐图详情</button><button class="cap" data-act="logs" aria-label="打开运行日志"><span>▸</span><span id="t-cap"></span></button></div>
+   <div class="acts" style="margin-top:12px">${['waiting_finalize','done'].includes(j.status)?`<button class="btn primary" data-act="go" data-i="${jobStep(j)}">${j.status==='done'?'查看交付':'审阅译文'}</button>`:'<button class="btn danger" data-act="cancel">中断任务</button>'}</div></div>`;
+  patchTranslate();
+}
+function patchTranslate(){
+  const j=curJob();if(!j||S.view!==1)return;
+  if(S.t1key!==j.id+j.status+j.files.length)return renderTranslate();
+  const p=j.progress||0;
+  const big=$('#t-big');if(!big)return;const pc=Math.round(p*100);tickTo($('#t-num'),pc,'t-'+j.id);
+  const sr=$('#t-sr');if(sr&&(pc%10===0||pc===100)&&sr.textContent!==pc+'%')sr.textContent=pc+'%';
+  const h1=$('#t-h1');if(h1)h1.textContent=transTitle(j);
+  const stg=j.stage||'';$('#t-sub').textContent=stg+(j.eta&&!stg.includes(j.eta)?' · '+j.eta:'');
+  j.files.forEach((f,i)=>{
+    const ks=[0,1,2].map(k=>lanePct(j,f,k,i));const cur=ks.findIndex(v=>v<1);
+    ks.forEach((v,k)=>{const s=$('#sg'+i+'_'+k);if(!s)return;s.querySelector('b').style.width=Math.round(v*100)+'%';s.className='seg'+(cur===k?' cur':'')+(f.err&&cur===k?' err':'')});
+    const ls=$('#ln'+i+'s');
+    if(ls)ls.textContent=f.err?'出错':j.status==='queued'?'排队中':f.status==='完成'?'已完成':cur<0?'已完成':cur===1?'翻译中':(f.status||['提取中','翻译中','回写中'][cur]);
+  });
+  $('#t-slow').hidden=!j.slowWarn||!running(j);
+  const lines=String((S.detail||{}).log||'').trim().split('\n');$('#t-cap').textContent=lines[lines.length-1]||'等待开始…';
+}
+
+/* ---------------- Step 3 review ---------------- */
+function filtered(){
+  const R=S.rv,q=R.q.trim().toLowerCase();
+  return ents().filter(e=>{
+    if(R.filter==='att'&&!e._att)return false;
+    if(R.filter==='over'&&!e._f.some(x=>x.includes('超框')))return false;
+    if(R.filter==='unsure'&&curText(e).trim()&&!e._f.some(f=>/不确定|未翻译/.test(f)))return false;
+    if(R.filter==='mod'&&S.edits[e.id]==null)return false;
+    if(q&&![e._src,e.src,curText(e),e.note,e.origin].some(x=>String(x||'').toLowerCase().includes(q)))return false;
+    return true;
+  });
+}
+function counts(){const a=ents();return {att:a.filter(e=>e._att).length,over:a.filter(e=>e._f.some(x=>x.includes('超框'))).length,all:a.length}}
+function rebuildQueue(keepId){
+  S.rv.queue=filtered().map(e=>e.id);
+  if(keepId!=null){const k=S.rv.queue.indexOf(keepId);S.rv.idx=k>=0?k:0}else S.rv.idx=0;
+  S.rv.page=0;
+}
+function seenSet(){const id=S.cur;return S.seen[id]||(S.seen[id]=new Set())}
+// 同一标签页刷新时保留审阅位置。仅记编号，不把原文、译文、搜索词或未保存的草稿写进浏览器。
+window.addEventListener('pagehide',()=>{
+  const job=curJob(),R=S.rv;
+  if(S.demo||!job||S.view!==2)return;
+  const id=R.mode==='card'?R.queue[R.idx]:focusedRow();
+  const seen=[...seenSet()].filter(k=>!Object.hasOwn(S.edits,k));
+  const filter=R.filter==='mod'||R.q?'all':R.filter;
+  try{sessionStorage.setItem('cadtrans.review',JSON.stringify({job:job.id,revision:CADFlow.revision(job),mode:R.mode,filter,id,seen}))}catch(_){}
+});
+function reviewMark(job){
+  if(S.demo)return null;
+  try{
+    const a=JSON.parse(sessionStorage.getItem('cadtrans.review')||'null');
+    if(a?.job!==job.id||a.revision!==CADFlow.revision(job)||!Array.isArray(a.seen))return null;
+    sessionStorage.removeItem('cadtrans.review');
+    S.seen[job.id]=new Set(a.seen.filter(Number.isSafeInteger));
+    return a;
+  }catch(_){return null}
+}
+function focusedRow(){
+  const box=$('#rbody .tbl');
+  if(!box)return undefined;
+  const top=box.getBoundingClientRect().top+(box.querySelector('thead')?.offsetHeight||0);
+  const visible=[...box.querySelectorAll('tbody input[data-id]')].find(el=>el.getBoundingClientRect().bottom>top);
+  return visible?Number(visible.dataset.id):undefined;
+}
+function positionTable(id){
+  if(id==null)return;
+  const index=S.rv.queue.indexOf(id);
+  if(index>=0)S.rv.page=Math.floor(index/PAGE);
+}
+function renderReview(){
+  const j=curJob();const el=$('#s2');
+  if(!j){el.innerHTML='<div class="wrap center"><h1>没有可审阅的任务</h1></div>';return}
+  if(!CADReviewNav.restore(j,el))return;
+  if(S.rv.lastId!==j.id){
+    const mark=reviewMark(j);
+    S.rv.lastId=j.id;S.rv.q='';
+    if(mark)S.rv.mode=mark.mode==='table'?'table':'card';
+    S.rv.filter=mark?.filter||(ents().some(e=>e._att)?'att':'all');
+    rebuildQueue(mark?.id);
+    if(mark?.mode==='table'){positionTable(mark.id);S.rv.focusRow=mark.id}
+  }
+  const c=counts(),R=S.rv,hasDWG=CADFlow.drawingChecks(j).length>0;
+  const fb=(k,l,n)=>`<button class="${R.filter===k?'on':''}" data-act="filter" data-k="${k}" aria-pressed="${R.filter===k}">${l}${n!=null?' '+n:''}</button>`;
+  el.innerHTML=`<div class="wrap">
+   <div class="review-context" title="${esc(j.name)}">${j.example?'练习样图 · ':''}${esc(j.name)} · ${esc(jobDirLbl(j)||DIRS[j.direction]||'自动识别')}${j.engine==='none'?' · 未命中可手动补译，未经编辑的空白会保留原文。':CADFlow.canResumePaste(j)?' · 还有空译文，请继续助手任务或手动补译。':''}</div>
+   <div class="rhead"><div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin:0">审阅译文</h1><div class="tools2"><button class="btn sm" data-act="glosearch">查术语 / 记忆库</button><button class="btn sm" data-act="keywords">图纸热词</button><button class="btn sm ghost" data-act="taskfiles">图纸详情</button><button class="btn sm ghost" data-act="logs">日志</button></div></div>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+     <div class="seg2" role="group" aria-label="筛选">${fb('att','只看需关注',c.att)}${fb('over','超框',c.over)}${R.mode==='table'?fb('unsure','不确定或未译'):''}${R.mode==='table'?fb('mod','未保存'):''}${fb('all','全部',c.all)}</div>
+     <div class="seg2" role="group" aria-label="视图"><button class="${R.mode==='card'?'on':''}" data-act="mode" data-k="card" aria-pressed="${R.mode==='card'}">卡片</button><button class="${R.mode==='table'?'on':''}" data-act="mode" data-k="table" aria-pressed="${R.mode==='table'}">表格</button></div>
+    </div></div>
+   <div id="rbody" style="display:flex;flex-direction:column;flex:1;min-height:0"></div>
+   <div class="rfoot glass"><div class="unsv" id="unsv" role="status"></div>${hasDWG?'<button class="btn sm ghost" data-act="taskfiles">上次成果</button>':''}${CADFlow.canResumePaste(j)?'<button class="btn" data-act="resumepaste" title="继续翻译待补的文字">继续助手任务</button>':''}<button class="btn" data-act="draft" aria-keyshortcuts="Control+s" title="保存校对（Ctrl + S）">保存校对</button><button class="btn primary" data-act="finalize" ${S.busy||!ents().length?'disabled':''}>${hasDWG?'确认重算，生成新版 DWG':'确认生成 DWG'} ${IC.arrow}</button></div></div>`;
+  if(R.mode==='card')renderCard();else renderTable();
+  updUnsaved();
+  if(!S.demo&&S.view===2&&!nEdits())offerReviewRecovery(j);
+}
+function updUnsaved(){
+  const el=$('#unsv');if(!el)return;
+  const n=nEdits();
+  const saved=S.savedReview?.id===S.cur&&S.savedReview?.revision===CADFlow.revision(curJob());
+  const prior=CADFlow.drawingChecks(curJob()).length>0;
+  const hint=prior?'从原图重算，保留上次成果':'确认后才出图';
+  el.innerHTML=S.busy?'正在处理，请稍候…':n?`<b>${n}</b> 条未保存 · Ctrl + S 保存校对`:
+    saved?(S.demo?'演示中暂存，关闭页面即清除':'校对已保存 · '+hint):prior?hint:'校对可分次保存，确认后才出图';
+  const d=$('#s2 [data-act=draft]');if(d)d.disabled=!n||S.busy;
+}
+function ruler(r){
+  const pct=clamp(r/3,0,1)*100;
+  return `<div class="ruler"><span class="lbl" style="margin:0">宽度比</span><div class="rbar ${rcls(r)}" id="rbar"><b style="width:${pct}%"></b><u style="left:${100/3}%"></u><u style="left:${200/3}%"></u><em style="left:${100/3}%">1.0</em><em style="left:${200/3}%">2.0</em></div><div class="rnum ${rcls(r)}" id="rnum">${r.toFixed(2)}×</div></div>`;
+}
+function renderCard(){
+  const R=S.rv,body=$('#rbody');const seen=seenSet();
+  const total=R.queue.length;const seenN=R.queue.filter(id=>seen.has(id)).length;
+  const tv=(k,v)=>`<b class="num" data-tick="${v}" data-tk="${k}">${fmtN(Math.round(TICK[k]!=null?TICK[k]:v))}</b>`;
+  const prog=`<div class="prog" title="只统计本次审阅。保存校对会保存译文。">本次已看 ${tv('seen-'+S.cur,seenN)} / 待看 ${tv('left-'+S.cur,total-seenN)}　（共 <span class="num">${total}</span> 条）<div class="pb"><b style="width:${total?seenN/total*100:0}%"></b></div></div>`;
+  setTimeout(()=>tickAll($('#rbody')),0);
+  if(!ents().length){body.innerHTML=`<div class="rcard"><h2>未找到需要翻译的文字</h2><p class="sub">请检查图纸内容和翻译方向，扫描图片或已炸开的线条无法直接翻译。</p><div class="acts"><button class="btn" data-act="newjob">返回导入</button></div></div>`;return}
+  if(!total){body.innerHTML=`<div class="rcard" style="text-align:center;padding:40px"><h2 style="margin:0">这个筛选下没有词条</h2><p class="sub">可切换到「全部」或「表格」查看其他译文。生成前请核对编号、设备参数和术语。</p></div>`;return}
+  if(R.idx>=total){body.innerHTML=`<div class="rcard" style="text-align:center;padding:34px"><div class="tag ok" style="font-size:15px">已到本组末尾</div><h2 style="margin:10px 0 4px">已看 ${seenN} / ${total} 条</h2><p class="sub">可先保存校对，确认后再生成 DWG。</p><div class="acts"><button class="btn" data-act="first">回到第一条</button><button class="btn" data-act="prev">← 上一条</button></div></div>${prog}`;return}
+  const e=ents().find(x=>x.id===R.queue[R.idx]);
+  const r=ratioOf(e);const ed=S.edits[e.id]!=null;
+  body.innerHTML=`<div class="rcard">
+   <div class="rmeta"><b style="color:var(--ink)">第 ${R.idx+1} / ${total} 条</b>${e._f.map(f=>`<span class="tag ${/超框|待核|不确定/.test(f)?'warn':'bad'}">${esc(f)}</span>`).join('')}${seen.has(e.id)?'<span class="tag ok">已看</span>':''}${ed?'<span class="tag">已改</span>':''}</div>
+   <div class="lbl">原文 · ID ${e.id}</div><div class="srcbig" title="${esc(e.src)}">${CADFlow.sourceMarkup(e,esc)}</div>
+   <div class="lbl">译文（直接修改，Enter 标为已看） ${CADFlow.slotControls(e)}</div>
+   <textarea id="dstTa" placeholder="${curJob().engine==='none'?'未命中词库，原文将保留。也可在此输入译文。':'请补充译文，并保留编号、参数和格式符。'}" class="dst ${ed?'edited':''}" rows="2" spellcheck="false" aria-label="译文">${esc(curText(e))}</textarea>
+   ${ruler(r)}${e.widthFactor>0&&e.widthFactor<1?`<div class="review-info-note">参考${widthHint(e)} · 生成时按实际空间复核</div>`:''}
+   <div class="info"><div><span>出现 </span><b>${e.count!=null?e.count:1} 次</b></div><div><span>来源 </span><b>${esc(e.origin||'—')}</b></div><div><span>置信度 </span><b>${typeof e.conf==='number'?Math.round(e.conf*100)+'%':'—'}</b></div><div><span>原译 </span><b>${esc(e._core)}</b></div></div>
+   ${e.note?`<div class="note"><span style="color:var(--mute)">译文备注 · </span>${esc(e.note)}</div>`:''}</div>
+   <div class="nav"><button class="btn sm" data-act="prev" ${R.idx?'':'disabled'}>← 上一条</button><button class="btn" data-act="pass" data-focus style="min-width:180px;justify-content:center">已看，下一条 <kbd>Enter</kbd></button><button class="btn sm" data-act="next">下一条 →</button></div>
+   <div style="text-align:center;color:var(--mute);font-size:13px"><kbd>←</kbd><kbd>→</kbd> 上下条　<kbd>E</kbd> 编辑　<kbd>Esc</kbd> 取消修改</div>${prog}`;
+  const ta=$('#dstTa'),owner=curJob();
+  ta.oninput=()=>{if(!ta.isConnected||!setEdit(owner,e,ta.value.replace(/\n/g,' ')))return;ta.classList.toggle('edited',S.edits[e.id]!=null);const r2=ratioOf(e);$('#rnum').textContent=r2.toFixed(2)+'×';$('#rnum').className='rnum '+rcls(r2);$('#rbar').className='rbar '+rcls(r2);$('#rbar b').style.width=clamp(r2/3,0,1)*100+'%'};
+}
+function setEdit(owner,e,v){
+  // Delayed input from the previous drawing must never apply to a new row with the same id.
+  if(!e||!owner||owner!==curJob()||S.busyNav)return false;
+  if(v===e._core)delete S.edits[e.id];else S.edits[e.id]=v;
+  updUnsaved();if(!S.demo)CADReviewRecovery.changed(curJob(),S.edits);
+  return true;
+}
+function go(i){
+  const R=S.rv,edit=document.activeElement?.id==='dstTa';
+  R.idx=clamp(i,0,R.queue.length);renderCard();
+  const next=(edit&&$('#dstTa'))||$('#rbody [data-act=pass]')||$('#rbody [data-act=first]');
+  if(next)next.focus({preventScroll:true});
+}
+function passCur(){const R=S.rv;const id=R.queue[R.idx];if(id!=null)seenSet().add(id);go(R.idx+1)}
+function cancelEdit(){
+  const R=S.rv;const id=R.queue[R.idx];const e=ents().find(x=>x.id===id);if(!e||S.edits[id]==null){const ta=$('#dstTa');if(ta)ta.blur();return}
+  delete S.edits[id];renderCard();updUnsaved();if(!S.demo)CADReviewRecovery.changed(curJob(),S.edits);toast('已撤销本条修改')}
+function widthHint(e){
+  return e.widthFactor>0?`<span class="review-factor" title="计算得到的字宽系数。最终字宽取决于图元可用空间和排版方案。">字宽 ${Math.round(e.widthFactor*100)}%</span>`:'';
+}
+function renderTable(){
+  const R=S.rv;const list=filtered();const pages=Math.max(1,Math.ceil(list.length/PAGE));R.page=clamp(R.page,0,pages-1);
+  const owner=curJob(),rows=list.slice(R.page*PAGE,R.page*PAGE+PAGE);
+  $('#rbody').innerHTML=`<div class="rv-search"><input class="sr" id="q" placeholder="搜索原文、译文、来源或备注" value="${esc(R.q)}" aria-label="搜索"><span class="sub" style="margin:0;font-size:14px">${list.length} 条</span>
+  ${list.length>50||PAGE!==50?`<select id="review-page-size" aria-label="每页条数">${[50,200,500,2000].map(n=>`<option value="${n}" ${PAGE===n?'selected':''}>每页 ${n} 条</option>`).join('')}</select>`:''}</div>
+  <div class="tbl"><table><thead><tr><th style="width:56px">#</th><th style="width:26%">原文</th><th>译文（点击直接改）</th><th style="width:86px">宽度比</th><th style="width:60px">次数</th><th style="width:130px">标记</th></tr></thead><tbody>
+  ${rows.map(e=>{const r=ratioOf(e);return `<tr><td class="id"><button data-act="open" data-id="${e.id}" title="在卡片中打开">${e.id}</button></td><td title="${esc(e.src)}">${CADFlow.sourceMarkup(e,esc)}${e.origin?`<small class="review-origin">${esc(e.origin)}</small>`:''}</td><td><input data-id="${e.id}" class="${S.edits[e.id]!=null?'edited':''}" value="${esc(curText(e))}" aria-label="译文 ${e.id}" placeholder="${curJob().engine==='none'?'未命中，保留原文':'请补译'}">${CADFlow.slotControls(e)}</td><td><span class="tag ${rcls(r)==='r'?'bad':rcls(r)==='w'?'warn':'ok'}" id="rt${e.id}">${r.toFixed(2)}×</span>${widthHint(e)}</td><td>${e.count!=null?e.count:1}</td><td>${e._f.map(f=>`<span class="tag ${/超框|待核|不确定/.test(f)?'warn':'bad'}">${esc(f)}</span>`).join(' ')}${e.note?`<details class="review-memo"><summary>备注</summary>${esc(e.note)}</details>`:''}</td></tr>`}).join('')||'<tr><td colspan="6" style="text-align:center;color:var(--mute);padding:30px">没有符合条件的词条</td></tr>'}
+  </tbody></table></div>
+  <div class="pager" ${pages===1?'hidden':''}><button class="btn sm" data-act="pg" data-d="-1" ${R.page?'':'disabled'}>上一页</button>第 ${R.page+1} / ${pages} 页（每页 ${PAGE} 条）<button class="btn sm" data-act="pg" data-d="1" ${R.page<pages-1?'':'disabled'}>下一页</button></div>`;
+  if(R.focusRow!=null){
+    const box=$('#rbody .tbl'),input=box.querySelector('input[data-id="'+R.focusRow+'"]');
+    if(input)box.scrollTop=input.closest('tr').getBoundingClientRect().top-box.getBoundingClientRect().top-box.querySelector('thead').offsetHeight-1;
+    R.focusRow=null;
+  }
+  const sizes=$('#review-page-size');
+  if(sizes)sizes.onchange=()=>{
+    const top=focusedRow()??rows[0]?.id;
+    PAGE=Number(sizes.value);R.page=Math.max(0,Math.floor(list.findIndex(e=>e.id===top)/PAGE));R.focusRow=top;renderTable();
+  };
+  const q=$('#q');q.oninput=()=>{R.q=q.value;clearTimeout(q._t);q._t=setTimeout(()=>{if(!q.isConnected||owner!==curJob()||S.busyNav||S.rv.mode!=='table')return;R.page=0;const pos=q.selectionStart;renderTable();const n=$('#q');n.focus();n.setSelectionRange(pos,pos)},250)};
+  document.querySelectorAll('#rbody td input').forEach((inp,i)=>{const e=rows[i];inp.oninput=()=>{if(!inp.isConnected||!setEdit(owner,e,inp.value))return;inp.classList.toggle('edited',S.edits[e.id]!=null);const r=ratioOf(e);const t=$('#rt'+e.id);t.textContent=r.toFixed(2)+'×';t.className='tag '+(rcls(r)==='r'?'bad':rcls(r)==='w'?'warn':'ok')}});
+}
+function outFiles(){
+  const j=curJob();if(!j)return[];const all=[];
+  (j.files||[]).forEach(f=>{if(f.out)all.push(f.out);(f.outFiles||[]).forEach(p=>all.push(p))});
+  if(j.report)all.push(j.report);
+  return [...new Set(all)];
+}
+/* ---------------- Drawer / modal ---------------- */
+function renderDrawer(){CADHistory.render()}
+function openDrawer(on){
+  if(S.confirmDel?.pending)return;
+  const d=$('#drawer'),opening=on&&!S.drawer;
+  if(opening){CADPanels.enter(d);CADPanels.center('history')}
+  S.drawer=on;
+  if(on)renderDrawer();
+  d.inert=!on;
+  d.classList.toggle('on',on);
+  $('#scrim').classList.toggle('on',on);
+  if(opening)d.querySelector('[data-panel-close]').focus({preventScroll:true});
+  if(!on)CADPanels.leave(d);
+}
+function openModal(h){
+  if(S.confirmDel?.pending)return;
+  const m=$('#modal'),fresh=!m.classList.contains('on');
+  if(fresh)CADPanels.enter(m);
+  m.innerHTML=h;m.classList.add('on');
+  CADPanels.dialog(m.firstElementChild,fresh);
+  (m.querySelector('[data-focus]')||m.querySelector('[data-panel-close]'))?.focus({preventScroll:true});
+}
+function closeModal(){
+  if(S.confirmDel?.pending)return;
+  S.confirmDel=null;
+  const m=$('#modal');
+  m.classList.remove('on');m.innerHTML='';m.removeAttribute('aria-labelledby');
+  if(!S.drawer)$('#scrim').classList.remove('on');
+  CADPanels.leave(m);
+}
+/* 审阅页有没保存的修改时，换任务或新建任务前先问一句，免得静默丢掉 */
+function guardEdits(fn){return CADReviewNav.guard(fn)}
+function confirmDlg(title,msg,okLabel,act){openModal(`<div class="dlg"><h3>${esc(title)}</h3><div>${esc(msg)}</div><div class="row"><button class="btn" data-act="cancelModal" data-focus>取消</button><button class="btn danger" data-act="${act}">${okLabel}</button></div></div>`)}
+/* ================= 设置：总览卡片 → 分项页（自动保存，只改动过的项） ================= */
+const SVG=p=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICS={
+ ai:SVG('<path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15.5l.7 1.8 1.8.7-1.8.7-.7 1.8-.7-1.8-1.8-.7 1.8-.7z"/>'),
+ cad:SVG('<circle cx="12" cy="4.5" r="1.8"/><path d="M11 6.2L5.5 20M13 6.2L18.5 20M7.6 14.5h8.8"/>'),
+ scheme:SVG('<rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M7 9h10M7 13h6M7 17h8"/>'),
+ mem:SVG('<ellipse cx="12" cy="6" rx="7" ry="2.8"/><path d="M5 6v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8V6M5 12v6c0 1.6 3.1 2.8 7 2.8s7-1.2 7-2.8v-6"/>'),
+ look:SVG('<path d="M12 3a9 9 0 1 0 0 18c.9 0 1.5-.7 1.5-1.5 0-.4-.2-.8-.4-1.1-.3-.3-.4-.7-.4-1.1 0-.9.7-1.5 1.5-1.5H16a5 5 0 0 0 5-5C21 6 17 3 12 3z"/><circle cx="7.5" cy="11" r=".9"/><circle cx="10" cy="7" r=".9"/><circle cx="15" cy="7.2" r=".9"/>'),
+ about:SVG('<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>'),
+ plug:SVG('<path d="M9 7V3M15 7V3M7 7h10v4a5 5 0 0 1-10 0z"/><path d="M12 16v5"/>'),
+ chip:SVG('<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>'),
+ book:SVG('<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 7h7"/>'),
+ chev:SVG('<path d="M9 6l6 6-6 6"/>'),
+ back:SVG('<path d="M15 6l-6 6 6 6"/>'),
+ check:'<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ copy:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>',
+ bulb:SVG('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V17h5v-1.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'),
+ send:SVG('<path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"/>')
+};
+const FONTS={system:'"CTNum","Microsoft YaHei UI","Segoe UI","PingFang SC",sans-serif',kai:'"CTNum","LXGW WenKai","KaiTi","STKaiti",serif',serif:'"CTNum","Source Han Serif SC","SimSun","Songti SC",serif',mono:'"OpenMono","Microsoft YaHei UI",Consolas,monospace'};
+const PRESETS=[
+ {n:'DeepSeek',tag:'云端',d:'使用 DeepSeek 开放平台密钥',u:'https://api.deepseek.com/v1',m:'deepseek-flash'},
+ {n:'通义千问',tag:'云端',d:'使用阿里云百炼密钥',u:'https://dashscope.aliyuncs.com/compatible-mode/v1',m:'qwen-plus'},
+ {n:'OpenAI',tag:'云端',d:'使用 OpenAI 平台密钥',u:'https://api.openai.com/v1',m:'gpt-6-luna'},
+ {n:'本地 Ollama',tag:'本机',d:'点下方扫描，选择已下载模型',u:'http://127.0.0.1:11434/v1',m:'qwen2.5:7b'},
+ {n:'LM Studio',tag:'本机',d:'启动服务后点下方扫描',u:'http://127.0.0.1:1234/v1',m:'local-model'}];
+const SCH={
+ zh:[['smart','智能排版','_EN.dwg','按可用空间调整字宽，有空间时尝试换行。','字高至少保留原来的 85%','放不下时提示复核'],
+     ['wrap','自然折行','_EN_自然折行版.dwg','在词间换行，必要时进一步缩小字高和字宽。','排版最匀称','行高很扁时会占 2 行'],
+     ['width','字宽压缩','_EN_字宽压缩版.dwg','优先排成单行，字宽和字高可能明显压缩。','不增加行数','长句字体偏瘦'],
+     ['mask','背景遮罩','_EN_背景遮罩版.dwg','微调折行，并打开 AutoCAD 文字背景遮罩。','穿过文字的杂线被遮住','遮罩下的线暂时看不到'],
+     ['rayfit','线框适配','_EN_线框适配版.dwg','向左右探测最近的边框，按空闲宽度微调或折行。','按邻近线框调整','大图探测稍慢']],
+ en:[['smart','智能排版','_ZH.dwg','保留原段落，优先原位排布。有空间时尝试换行。','字高至少保留原来的 85%','放不下时提示复核'],
+     ['unbreak','智能合流','_ZH_智能合流版.dwg','去掉原有换行，尽量把中文合成一行。','可减少单字成行','原本分段的也会合并'],
+     ['center','居中对齐','_ZH_居中对齐版.dwg','对齐方式改为正中居中，两侧留白均分。','适合居中的表头和图签','左对齐的列表会改变对齐线'],
+     ['expand','饱满填补','_ZH_饱满填补版.dwg','字高放大 1.15 倍、字宽 1.05 倍，填补留白。','图面饱满醒目','拥挤处更贴近边线'],
+     ['asis','原位保真','_ZH_原位保真版.dwg','沿用原文字高、字宽和换行。','便于对照原稿','多行原文可能出现碎行']]};
+function schIll(v){
+  const F='style="fill:none;stroke:var(--mute);stroke-width:1.5;opacity:.55"',T='style="fill:var(--acc)"',L='style="stroke:var(--mute);stroke-width:1.2;opacity:.45"';
+  const box=`<rect x="14" y="10" width="132" height="44" rx="4" ${F}/>`;
+  const m={
+   smart:`${box}<rect x="24" y="20" width="112" height="8" rx="3" ${T}/><rect x="24" y="36" width="60" height="8" rx="3" ${T}/><path d="M108 40h27m-5-5 5 5-5 5" ${L} fill="none"/>`,
+   wrap:`${box}<rect x="24" y="21" width="96" height="8" rx="3" ${T}/><rect x="24" y="35" width="66" height="8" rx="3" ${T}/>`,
+   width:`${box}<rect x="22" y="28" width="116" height="9" rx="3" ${T}/><path d="M22 46h116" ${L} stroke-dasharray="3 3"/>`,
+   mask:`${box}<path d="M20 52L70 12M60 56L110 10M100 56L146 18" ${L}/><rect x="30" y="25" width="100" height="15" rx="4" style="fill:var(--card2)"/><rect x="36" y="28" width="88" height="9" rx="3" ${T}/>`,
+   rayfit:`${box}<rect x="52" y="28" width="56" height="9" rx="3" ${T}/><path d="M50 32.5H18M110 32.5H142" style="stroke:var(--acc);stroke-width:1.5;stroke-dasharray:3 3"/><path d="M22 29l-4 3.5 4 3.5M138 29l4 3.5-4 3.5" style="fill:none;stroke:var(--acc);stroke-width:1.5"/>`,
+   unbreak:`${box}<rect x="24" y="28" width="84" height="9" rx="3" ${T}/><rect x="112" y="28" width="10" height="9" rx="3" ${T} opacity=".35"/>`,
+   center:`${box}<path d="M80 12v40" ${L} stroke-dasharray="3 3"/><rect x="46" y="28" width="68" height="9" rx="3" ${T}/>`,
+   expand:`${box}<rect x="22" y="22" width="116" height="20" rx="4" ${T}/>`,
+   asis:`${box}<rect x="24" y="18" width="40" height="8" rx="3" ${T}/><rect x="24" y="30" width="14" height="8" rx="3" ${T}/><rect x="24" y="42" width="26" height="6" rx="3" ${T} opacity=".6"/>`};
+  return `<svg class="il" viewBox="0 0 160 64" aria-hidden="true">${m[v]||box}</svg>`;
+}
+const SV={view:'home',models:[]};
+const cv=k=>(S.cfg||{})[k];
+const ENGN={external:'AI 助手',api:'直连服务',none:'只用词库'};
+/* AI 助手在 MCP 握手时报的名字常是小写或带后缀（kiro、cursor-vscode、claude-ai），整理成好认的样子 */
+function prettyAI(n){
+  const name=String(n||'').trim(),id=CADFlow.assistantId(name);
+  return (id&&assistantHelp(id)?.name)||name;
+}
+function AIN(){
+  return knownClients().length===1&&connName()||'已连接的 AI 助手';
+}
+function acadShort(){const p=(S.info&&S.info.activeAcad)||cv('acadPath')||'';const m=String(p).match(/AutoCAD\s*\d{4}/i);return m?m[0]:(p?'已指定':'未找到 AutoCAD')}
+async function openSettings(view){
+  if(!await finishSettings()&&!SV.dirty)return;
+  if(!SV.dirty)try{const info=await call('/api/info');S.info=info;S.cfg=CADFlow.preferences(info.settings)}catch(e){toast('读取设置失败：'+e.message);return}
+  CADPanels.enter($('#setp'));CADPanels.center('settings');SV.view=view||'home';SV.msg='';SV.ok=false;SV.lastView=null;$('#setp').innerHTML='';$('#setp').classList.add('on');renderSettings();
+}
+function closeSettings(){if(saveT){saveCfgNow()}$('#setp').classList.remove('on');$('#setp').innerHTML='';renderConn();CADPanels.leave($('#setp'))}
+let saveT=null;
+function setCfg(k,v,now){
+  if(k==='baseUrl'&&S.cfg.apiKey&&S.cfg.apiKey!=='********'&&S.cfg.baseUrl!==v){
+    S.cfg.apiKey='';const key=$('#setp input[data-k=apiKey]');if(key)key.value='';
+  }
+  SV.dirty=true;S.cfg[k]=v;clearTimeout(saveT);savedMark('保存中…');saveT=setTimeout(saveCfgNow,now?0:650)}
+function savedMark(t,ok){SV.msg=t;SV.ok=!!ok;const e=$('#savedm');if(e){e.textContent=t;e.classList.toggle('ok',!!ok)}}
+function mergedCfg(){
+  const b=Object.assign({},S.cfg);
+  // 单批方向、术语表、翻译方式和输出位置只随任务发送，不随外观等改动写回默认设置。
+  ['baseUrl','apiKey','acadPath','outputDir'].forEach(k=>{if(typeof b[k]==='string')b[k]=b[k].trim()});
+  if(typeof b.model==='string')b.model=b.model.replace(/：/g,':').trim();
+  if(!Array.isArray(b.layoutSchemes)||!b.layoutSchemes.length)b.layoutSchemes=['smart'];
+  if(!Array.isArray(b.layoutSchemesEnZh)||!b.layoutSchemesEnZh.length)b.layoutSchemesEnZh=['smart'];
+  return b;
+}
+const switchLabels={
+  backupLayer:'在译图中保留原文图层',markReview:'在图纸中标记待复核处',useMemory:'新任务默认使用记忆库',
+  cloudAutoMem:'高置信度专业词自动入库',desktopNotify:'Windows 桌面通知',autoThrottle:'内存紧张时自动降低并发',
+  fixFonts:'英译中自动修复大字体',enFont:'中译英使用工程字体'
+};
+const sw=(k,on,inv)=>`<button class="sw ${on?'on':''}" aria-label="${esc(switchLabels[k]||k)}" role="switch" aria-checked="${on}" data-act="sw" data-k="${k}" ${inv?'data-inv="1"':''}><i></i></button>`;
+const seg=(k,v,opts,num)=>`<div class="segc" role="radiogroup">${opts.map(o=>`<button role="radio" aria-checked="${String(v)===String(o[0])}" class="${String(v)===String(o[0])?'on':''}" data-act="seg" data-k="${k}" data-v="${esc(o[0])}" ${num?'data-num="1"':''}>${esc(o[1])}</button>`).join('')}</div>`;
+const row=(l,s,c,cls)=>`<div class="srow ${cls||''}"><div class="rl"><b>${l}</b>${s?`<small>${s}</small>`:''}</div><div class="rc">${c}</div></div>`;
+const inp=(k,ph,ty)=>`<input class="ctl ${ty==='num'?'n':''}" ${ty==='pwd'?'type="password" autocomplete="off"':ty==='num'?'type="number"':'type="text"'} data-k="${k}" data-ty="${ty==='num'?'num':'str'}" value="${esc(cv(k)==null?'':cv(k))}" placeholder="${esc(ph||'')}" aria-label="${esc(ph||k)}">`;
+function tileSum(k){
+  const c=S.cfg||{};
+  if(k==='engine'){const e=c.engine||'external';
+    if(e==='external')return `<span class="st2 ${verifiedClient()?'':'off'}"><i class="dotc"></i>${esc(connCaption())}</span><small>通过助手翻译图纸文字</small>`;
+    if(e==='api')return `<small>直连服务 · ${esc(c.model||'未设置模型')}<br>${esc((c.baseUrl||'').replace(/^https?:\/\//,'').split('/')[0]||'未设置接口')}</small>`;
+    return '<small>只用对照表和记忆库，不调用 AI</small>'}
+  if(k==='cad')return `<small>${esc(acadShort())} · ${c.outVersion==='same'||!c.outVersion?'与原图同版本':'输出 '+esc(c.outVersion)+' 格式'}<br>${c.outputDir?'输出到「'+esc(base(c.outputDir))+'」':'使用默认输出目录'}</small>`;
+  if(k==='scheme')return `<small>中译外语 <b class="num">${(c.layoutSchemes||[]).length}</b> 份 · 英译中 <b class="num">${(c.layoutSchemesEnZh||[]).length}</b> 份<br>勾几种就生成几份 DWG</small>`;
+  if(k==='mem')return `<small>记忆库 <b class="num">${fmtN((S.info&&S.info.memCount)||0)}</b> 条 · 自动入库${c.cloudAutoMem!==false?'开':'关'}<br>桌面通知${c.desktopNotify!==false?'开':'关'} · 内存保护${c.autoThrottle!==false?'开':'关'}</small>`;
+  if(k==='look'){let m='system';try{m=localStorage.getItem('cadtrans_theme')||'system'}catch(e){}return `<small>${{light:'浅色',dark:'深色',system:'跟随系统',wallpaper:'壁纸'}[m]||'跟随系统'} · ${esc(CADAppearance.fontLabel(c.fontFamily))}字体</small>`}
+  return `<small>版本 <span class="num">${esc((S.info&&S.info.version)||'')}</span> · 入门向导 · 安装与更新</small>`;
+}
+function folderRow(title,path,kind,extra=''){
+  const location=path?`<span class="pathv" title="${esc(path)}">${esc(path)}</span>`:'';
+  const open=path?`<button class="btn sm" data-act="opendir" data-kind="${kind}" aria-label="打开${title}">打开</button>`:'';
+  return row(title,location,open+extra,'folder-row');
+}
+function jobFolders(edit=false){
+  const i=S.info||{},out=cv('outputDir')||i.defaultOutputDir||i.outputDir||'';
+  const custom=out&&i.defaultOutputDir!==out;
+  const editOut=edit?`<button class="btn sm" data-act="pickcfgdir">选择</button>${custom?'<button class="btn sm ghost" data-act="clrcfgdir">恢复默认</button>':''}`:'';
+  return folderRow('默认输出目录',out,'output',editOut)+
+    folderRow('工作临时文件',i.workRoot,'work')+
+    folderRow('上传副本',i.uploadRoot,'uploads');
+}
+function renderSettings(){
+  const v=SV.view;const titles={home:'设置',engine:'翻译方式',cad:'AutoCAD 与输出',scheme:'排版方案',mem:'记忆库与性能',look:'外观',about:'关于与帮助'};
+  let body='';
+  if(v==='home'){
+    const T=[['engine','翻译方式',ICS.ai],['cad','AutoCAD 与输出',ICS.cad],['scheme','排版方案',ICS.scheme],['mem','记忆库与性能',ICS.mem],['look','外观',ICS.look],['about','关于与帮助',ICS.about]];
+    body=`<div class="hero"><img src="icon.png" alt=""><div><h2>CADTrans 设置</h2><p>设置会自动保存在这台电脑上。</p></div></div>
+     <div class="tiles">${T.map(t=>`<button class="tile" data-act="sv" data-v="${t[0]}"><span class="tic">${t[2]}</span><b>${t[1]}</b>${tileSum(t[0])}<span class="chev">${ICS.chev.replace('<svg','<svg width="18" height="18"')}</span></button>`).join('')}</div>
+     <div class="grp" style="margin:22px 0 0;max-width:none"><h4>常用</h4></div>
+     <div class="quick">
+      <button data-act="copyx" data-w="daily">${ICS.copy.replace('width="16" height="16"','')}<span>${S.handoff?'再复制连接器指令':prefersFiles()?'复制任务指令':'复制翻译指令'}<small>发给 ${esc(S.handoff?S.handoff.connector||'已连接的 AI 助手':CADAssistantSearch.choiceName(S.info)||AIN())} 开始翻译</small></span></button>
+      <button data-act="outroot">${IC.folder.replace('width="20" height="20"','')}<span>打开输出文件夹<small>所有翻译好的图纸</small></span></button>
+      <button data-act="glosearch">${ICS.book}<span>查术语 / 记忆库<small>看看某个词怎么译</small></span></button>
+      <button data-act="wizard">${ICS.bulb}<span>入门向导<small>重新连接 AI 助手</small></span></button>
+     </div>`;
+  }else if(v==='engine')body=engineView();
+  else if(v==='cad'){const ac=(S.info&&S.info.acads)||[];
+    body=`<div class="grp"><h4>AutoCAD</h4><div class="slist">
+     ${row('使用的 AutoCAD','留空就用本机最新版本',`<select class="ctl" data-k="acadPath" data-ty="str"><option value="">自动（${esc(acadShort())}）</option>${ac.map(x=>`<option value="${esc(x)}" ${cv('acadPath')===x?'selected':''}>${esc((String(x).match(/AutoCAD\s*\d{4}/i)||[x])[0])}</option>`).join('')}${cv('acadPath')&&!ac.includes(cv('acadPath'))?`<option value="${esc(cv('acadPath'))}" selected>${esc(cv('acadPath'))}</option>`:''}</select>`)}
+     ${row('手动指定程序','未能检测到时，填入 accoreconsole.exe 的完整路径，留空恢复自动查找。',inp('acadPath','AutoCAD 后台程序路径'))}
+     ${row('输出 DWG 版本','和原图一致最稳定',`<select class="ctl" data-k="outVersion" data-ty="str">${[['same','与原图一致（推荐）'],['2004','AutoCAD 2004'],['2007','AutoCAD 2007'],['2010','AutoCAD 2010'],['2013','AutoCAD 2013'],['2018','AutoCAD 2018（2018-2026 通用）']].map(o=>`<option value="${o[0]}" ${String(cv('outVersion')||'same')===o[0]?'selected':''}>${o[1]}</option>`).join('')}</select>`)}
+     ${row('老版本代码页','只影响 AutoCAD 2020 及以前',seg('codepage',cv('codepage')||936,[[936,'简体 936'],[950,'繁体 950'],[1252,'西欧 1252']],1))}
+    </div></div>
+    <div class="grp"><h4>文件位置</h4><div class="slist">${jobFolders(true)}</div>
+      <p class="gf">成果默认放在程序旁的「翻译输出」，每次任务单独建文件夹。工作文件和上传副本保存在程序旁的 CADTrans_data。历史任务可能还要用到这些文件。</p></div>
+    <div class="grp"><h4>文字处理</h4><div class="slist">
+     ${row('字宽自动调整','译文太长时自动把字压窄',seg('widthMode',cv('widthMode')||'auto',[['auto','自适应'],['lock','固定系数'],['off','不调整']]))}
+     ${(cv('widthMode')==='lock')?row('固定字宽系数','例如 0.85，越小越窄',inp('widthPreset','0.85','num')):''}
+     ${row('中译英使用工程字体','将部分中文字体中的英文改用 gbenor，保留天正、simplex 等已有工程字体。',sw('enFont',cv('enFont')!=='keep'))}
+     ${row('英译中自动修复大字体','避免中文在旧字体下显示成问号',sw('fixFonts',cv('fixFonts')!==false))}
+     ${row('在译图中保留原文图层','原始 DWG 始终保留。开启后，译图的隐藏图层会额外保存原文，方便对照。',sw('backupLayer',!!cv('backupLayer')))}
+    </div></div>`}
+  else if(v==='scheme'){const g=(k,key,title,sub)=>{const sel=cv(key)||['smart'];
+     const main=SCH[k].find(s=>sel.includes(s[0]))?.[0];
+     return `<div class="schh"><div><h3>${title} · 生成 <span class="num">${sel.length}</span> 份</h3><p>${sub}</p></div><div class="segc"><button data-act="schall" data-g="${k}">全选</button><button data-act="schrec" data-g="${k}">恢复推荐</button></div></div>
+     <div class="schg" role="group" aria-label="${title}排版方案">${SCH[k].map(s=>{
+       const on=sel.includes(s[0]);
+       const badge=s[0]===main?'主图 · '+SCH[k][0][2]:s[0]==='smart'?'推荐':s[2];
+       return `<button class="scx ${on?'on':''}" role="checkbox" aria-checked="${on}" data-act="sch" data-g="${k}" data-v="${s[0]}">${schIll(s[0])}<b>${s[1]}</b><code>${badge}</code><small>${s[3]}</small><small class="pro">✓ ${s[4]}</small><small class="con">! ${s[5]}</small><span class="ck">${on?ICS.check:''}</span></button>`}).join('')}</div>`};
+    body=`<div class="slist scheme-note">${row('在图纸中标记待复核处','两个翻译方向都可使用独立校对图层。复核后可另存无标记副本。',sw('markReview',cv('markReview')!==false))}</div>
+    ${g('zh','layoutSchemes','中译外语','按列表顺序，第一个勾选的方案生成主图。其余文件名另加排版名。')}<div style="height:22px"></div>${g('en','layoutSchemesEnZh','英译中','推荐智能排版。需要把碎行合并为一行时，可选智能合流。')}`}
+  else if(v==='mem')body=`<div class="grp"><h4>翻译记忆库 · 已积累 <span class="num">${fmtN((S.info&&S.info.memCount)||0)}</span> 条</h4><div class="slist">
+     ${row('新任务默认使用记忆库','优先复用已保存的译法，减少重复翻译。',sw('useMemory',cv('useMemory')!==false))}
+     ${row('高置信度专业词自动入库','自动保存符合条件的译法，方便下次复用。',sw('cloudAutoMem',cv('cloudAutoMem')!==false))}
+     ${row('查看记忆库与术语表','',`<button class="btn sm" data-act="glosearch">查术语 / 记忆库</button>`)}
+    </div></div>
+    <div class="grp"><h4>提醒与性能</h4><div class="slist">
+     ${row('Windows 桌面通知','提醒你校对译文或查看新图。',sw('desktopNotify',cv('desktopNotify')!==false))}
+     ${row('内存紧张时自动降低并发','同时处理的任务少一些，降低卡顿风险。',sw('autoThrottle',cv('autoThrottle')!==false))}
+     ${row('内存警戒线（%）','超过就提醒并降速，默认 85',inp('memWarnPercent','85','num'))}
+    </div></div>${CADTaskTools.defaults()}${CADAppearance.statsPanel()}`;
+  else if(v==='look'){let mode='system',acc='';try{mode=localStorage.getItem('cadtrans_theme')||'system';acc=localStorage.getItem('cadtrans_accent')||''}catch(e){}
+    const hasWp=!!(S.info&&S.info.hasWallpaper);
+    const pv={light:'linear-gradient(135deg,#f4f3f8 55%,#e6e2ee 55%)',dark:'linear-gradient(135deg,#19161d 55%,#2b2633 55%)',system:'linear-gradient(135deg,#f4f3f8 50%,#19161d 50%)',wallpaper:hasWp&&!S.demo?`center/cover url('/api/wallpaper?t=1')`:'linear-gradient(135deg,#8e48ff,#4f7bff)'};
+    body=`<div class="grp"><h4>主题</h4></div><div class="thm">${[['light','浅色'],['dark','深色'],['system','跟随系统'],['wallpaper',hasWp?'壁纸':'壁纸（先上传）']].map(t=>`<button class="${mode===t[0]?'on':''}" data-act="thm" data-v="${t[0]}" ${t[0]==='wallpaper'&&!hasWp?'disabled':''}><i style="background:${pv[t[0]]}"></i>${t[1]}</button>`).join('')}</div>
+    <div class="grp"><div class="slist">
+     ${row('导入页柔和渐变','仅在无壁纸时显示，审阅和交付页保持纯色',`<button class="sw ${document.documentElement.dataset.ambient!=='off'?'on':''}" role="switch" aria-checked="${document.documentElement.dataset.ambient!=='off'}" aria-label="柔和渐变" data-act="ambient"><i></i></button>`)}
+     ${row('强调色','只保存在这台电脑',`<div class="swatch">${['','#2563eb','#0f766e','#0e7490','#c2410c','#be123c'].map(c=>`<button data-act="accent" data-c="${c}" class="${acc===c?'on':''}" style="background:${c||'linear-gradient(135deg,#8e48ff,#4f7bff)'}" aria-label="强调色 ${c||'默认'}"></button>`).join('')}<input type="color" data-act2="accentpick" value="${esc(acc||'#8e48ff')}" aria-label="自定义强调色"></div>`)}
+     ${row('界面字体','数字和英文固定用 OpenMono',seg('fontFamily',cv('fontFamily')||'system',[['system','现代'],['kai','楷体'],['serif','宋体'],['mono','等宽']]))}
+     ${row('界面动效','关闭后不再有滑动和数字滚动',`<button class="sw ${document.documentElement.dataset.motion!=='off'?'on':''}" role="switch" data-act="motion"><i></i></button>`)}
+     ${row('壁纸','上传后在主题里选「壁纸」',`<button class="btn sm" data-act="wpup">${hasWp?'更换…':'上传…'}</button>${hasWp?'<button class="btn sm danger" data-act="wpclear">移除</button>':''}`)}
+    </div></div>${CADAppearance.controls()}`}
+  else if(v==='about'){const I=S.info||{};
+    body=`<div class="hero"><img src="icon.png" alt=""><div><h2>CADTrans <span class="num" style="font-size:16px;color:var(--mute)">v${esc(I.version||'1.1.9')} · ${I.installed?'安装版':'便携版'}</span></h2><p>DWG 图纸中英互译，也能译成越南语、泰语、俄语等 · AutoCAD 回写 · 多方案排版</p></div></div>
+    <div class="grp"><h4>帮助</h4><div class="slist">
+     ${row('调整弹窗',`点右上角 × 关闭当前弹窗。「窗口」里可放大、还原或恢复默认布局。${CADFloat.enabled()?'要移到副屏，选「在独立窗口打开」或把标题栏拖出主窗口。':''}`,`<button class="btn sm" data-act="resetpanels" title="恢复全部弹窗、历史任务和助手列表的默认大小">重置弹窗大小</button>`)}
+     ${row('删除历史任务','点右上角时钟，找到任务旁的垃圾桶。删历史会清掉校对稿，默认保留成果。要一起回收，先核对文件名再勾选。原图和导入副本保留。','')}
+     ${row('入门向导',I.installed?'从便携版转来？在向导中更新所选助手路径，再完全退出并重开该助手。':'选择翻译方式、连接助手并验证',`<button class="btn sm" data-act="wizard">打开向导</button>`)}
+    </div></div>
+    <div class="grp"><h4>安装与更新</h4><div class="slist">
+     ${row('双击新版 Setup 安装包',I.installed?'先保存并退出 CADTrans 和 AI 助手。安装包会识别原位置，覆盖升级保留数据。路径未变时无需重新配置助手。':'首次安装时选择路径。保留旧版程序与数据，确认迁移完成后再整理。',`<button class="btn sm" data-act="exitsetup">退出软件</button>`)}
+     ${I.installed?'':row('便携版兼容','只检查当前文件夹中的便携程序，跳过安装包。',`<button class="btn sm" data-act="updcheck">检查本地副本</button>`)}
+     ${row('助手仍指向旧路径？','选择一个助手，检查配置后重启该助手并测试。',`<button class="btn sm" data-act="wizard" data-w="2">检查连接</button>`)}
+    </div></div>
+    <div class="grp"><h4>位置</h4><div class="slist">
+     ${row('程序',`<span class="pathv" style="text-align:left">${esc(I.exe||'')}</span>`,'')}
+     ${jobFolders()}
+     ${folderRow('个人资料',I.dataDir,'data')}
+    </div><details class="gf" data-licenses><summary style="cursor:pointer">第三方组件与许可</summary>
+     <pre tabindex="0" aria-label="第三方许可原文" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:32vh;overflow:auto;user-select:text;text-align:left"></pre></details></div>`}
+  // 外壳只建一次；同一页内的改动只换内容、保留滚动位置和展开状态，不再整窗重绘闪烁
+  const host=$('#setp');let first=false;
+  if(!host.querySelector('.sheet')){host.innerHTML='<div class="sheet glass enter" role="document"><div class="shd" id="shd"></div><div class="sbd" id="sbd"></div></div>';first=true}
+  $('#shd').innerHTML=`${v==='home'?`<b>${titles.home}</b>`:`<button class="back" data-act="svback">${ICS.back.replace('<svg','<svg width="18" height="18"')}设置</button><b>${titles[v]}</b>`}<span class="saved ${SV.ok?'ok':''}" id="savedm">${esc(SV.msg||'')}</span><button data-act="closeset" aria-label="关闭设置"></button>`;
+  const bd=$('#sbd'),changed=SV.lastView!==v;
+  const top=changed?0:bd.scrollTop,opens=changed?[]:[...bd.querySelectorAll('details')].map(d=>d.open);
+  bd.className='sbd';if(changed&&!first){void bd.offsetWidth;bd.classList.add(v==='home'?'bwd':'fwd')}
+  bd.innerHTML=body;
+  const notices=bd.querySelector('[data-licenses]');
+  if(notices)notices.addEventListener('toggle',async()=>{
+    const text=notices.querySelector('pre');
+    if(!notices.open||text.dataset.loaded||text.dataset.loading)return;
+    text.dataset.loading='1';text.textContent='正在读取随程序附带的许可…';
+    try{
+      const res=await fetch('/third-party-notices.txt',{referrerPolicy:'no-referrer',mode:'same-origin'});
+      if(!res.ok)throw Error();
+      text.textContent=await res.text();text.dataset.loaded='1';
+    }catch{ text.textContent='读取失败，请收起后重试，或查看发布页的第三方声明。' }
+    finally{ delete text.dataset.loading }
+  });
+  CADPanels.mount(host.firstElementChild,'settings');
+  bd.querySelectorAll('details').forEach((d,i)=>{if(opens[i])d.open=true});
+  bd.scrollTop=top;SV.lastView=v;
+  if(first||changed)(host.querySelector('.back')||host.querySelector('[data-panel-close]')).focus({preventScroll:true});
+  if(SV.bumpSel){const el=bd.querySelector(SV.bumpSel);if(el)el.classList.add('bump');SV.bumpSel=null}
+}
+function bumpOf(t){const d=t.dataset;let s='[data-act="'+d.act+'"]';['g','k','v','i','c'].forEach(k=>{if(d[k]!=null)s+='[data-'+k+'="'+CSS.escape(d[k])+'"]'});return s}
+function engineView(){
+  const e=cv('engine')||'external';
+  const oc=(k,ic,t,d,badge)=>`<button class="oc ${e===k?'on':''}" role="radio" aria-checked="${e===k}" data-act="eng" data-v="${k}">${badge?`<span class="badge2">${badge}</span>`:''}<span class="oi">${ic}</span><b>${t}</b><small>${d}</small><span class="ck">${e===k?ICS.check:''}</span></button>`;
+  let h=`<div class="opts3">${oc('external',ICS.plug,'AI 助手','把翻译指令发给已有助手，译完后回这里校对。','推荐')}${oc('api',ICS.chip,'直连服务','连接本机模型，或填写云端服务的密钥。')}${oc('none',ICS.book,'仅对照表与记忆库','只用已有术语，未匹配处保留原文。')}</div>`;
+  if(e==='external'){const t=mcpTexts();
+    h+=`<div class="grp"><h4>连接</h4><div class="slist">
+     ${row('AI 助手',esc(connCaption()),`<button class="btn sm" data-act="wizard" data-w="2">检查连接</button>`)}
+     ${row(S.handoff?'再复制连接器指令':prefersFiles()?'复制任务指令':'复制翻译指令',S.handoff?'发给已连接的助手，继续接收这批图纸。':'先在导入页放好本次图纸，再复制给助手。',`<button class="btn sm" data-act="copyx" data-w="daily">${ICS.copy} 复制</button>`)}
+    </div><p class="gf">完成测试只表示助手能调用工具。请按项目要求选择可用的翻译服务，确认图纸文字和术语可以交给它。</p></div>
+    <details class="adv"><summary>高级：MCP 配置、首次接入指令、命令行</summary>
+     <div class="slist">${[['json','通用 MCP 配置（JSON）','具体格式请看「入门向导」中的助手教程'],['first','首次接入指令','第一次用、或软件换了位置时发给 AI 一次'],['cli','命令行批处理','不开界面，直接翻译整个文件夹']].map(x=>`<div class="srow col"><div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><div class="rl"><b>${x[1]}</b><small>${x[2]}</small></div><button class="btn sm" data-act="copyx" data-w="${x[0]}">${ICS.copy} 复制</button></div><div class="codeb"><pre id="mcp_${x[0]}">${esc(t[x[0]])}</pre></div></div>`).join('')}
+      <div class="srow col"><div class="rl"><b>MCP 工具</b><small>助手通过这些工具读取本次任务并提交译文</small></div><div class="tools8">
+       <code>check_connection</code><span>仅测试连接</span><code>get_staged</code><span>核对本次图纸和术语表数量</span><code>create_job</code><span>提取文字，建任务</span>
+       <code>get_pending</code><span>取出待译词条</span><code>submit_translations</code><span>提交译文</span>
+       <code>finalize_job</code><span>你确认后回写 DWG</span><code>get_job</code><span>查进度</span>
+       <code>list_jobs</code><span>列出本连接接手的任务</span><code>get_settings</code><span>查询方向等偏好</span></div></div></div></details>`;
+  }else if(e==='api'){
+    h+=`<div class="grp"><h4>选一个 AI 服务（点一下自动填好）</h4></div><div class="pcards">${PRESETS.map((p,i)=>`<button class="pc ${cv('baseUrl')===p.u?'on':''}" data-act="preset" data-i="${i}"><b>${p.n}</b><em>${p.tag}</em><small>${p.d}</small></button>`).join('')}</div>
+    <div class="grp"><div class="slist">
+     ${row('接口地址','OpenAI 兼容接口',inp('baseUrl','https://api.deepseek.com/v1'))}
+     ${row('模型名称',CADFlow.providerAdvice(cv('baseUrl'),cv('model')),inp('model','deepseek-flash'))}
+     ${row('API Key','本机模型可留空，已存密钥不会显示',inp('apiKey','服务密钥','pwd')+`<button class="btn sm" data-act="togglekey">${cv('apiKey')==='********'?'更换':'显示'}</button>`)}
+     ${row('测试连接','用上面的设置翻一句试试',`<span class="res" id="taRes"></span><button class="btn sm" data-act="testai">测试</button>`)}
+     ${row('本机模型','自动找 Ollama / LM Studio 里已装的模型',`<select class="ctl" id="lmSel" data-act2="applymodel" aria-label="选择本地模型"><option value="">${SV.models.length?'选一个填入':'先点扫描'}</option>${SV.models.map((m,i)=>`<option value="${i}">[${esc(m.source)}] ${esc(m.name)}</option>`).join('')}</select><button class="btn sm" data-act="detectai">扫描</button>`)}
+    </div><p class="gf" id="lmRes"></p></div>`;
+  }else h+=`<div class="explain">${ICS.bulb}<div>这个模式不调用任何 AI，只用你添加的术语表和翻译记忆库。没匹配到的词会保持原文，适合术语已经很全的项目。</div></div>`;
+  h+=`<details class="adv"><summary>高级 · 默认方向、批次与项目要求</summary><div class="slist">
+     ${row('默认翻译方向','新导入的图纸使用此方向，可在导入页单独调整。',`<select aria-label="默认翻译方向" class="ctl" data-k="direction">${Object.entries(DIRS).map(([v,t])=>`<option value="${v}" ${cv('direction')===v?'selected':''}>${t}</option>`).join('')}</select>`)}
+     ${row('每批条数','一次发给 AI 的词条数，本地小模型建议 15',inp('batchSize','60','num'))}
+     ${row('并发批数','同时发出的批数，本地模型建议 1',inp('concurrency','3','num'))}
+     ${row('置信度阈值','低于它的译文标为「不确定」并复核',inp('reviewConf','0.75','num'))}
+     ${row('超框告警倍数','译文比原文宽这么多倍时标为「超框」',inp('widthWarn','2','num'))}
+     <div class="srow col"><div class="rl"><b>项目背景与特殊要求</b><small>对直连服务 和外部 MCP 都生效</small></div><textarea class="ctl" data-k="extraPrompt" data-ty="str" rows="4" placeholder="例如：这是电气二次接线图，柜号与位号（如 QF1, XT1）保留不译，断路器统一采用 IEC 缩写…">${esc(cv('extraPrompt')||'')}</textarea></div>
+    </div></details>`;
+  return h;
+}
+const SA={
+ sv(t){SV.view=t.dataset.v;renderSettings()},
+ svback(){SV.view='home';renderSettings()},
+ closeset(){closeSettings()},
+ resetpanels(){CADPanels.reset();toast('已恢复所有弹窗和分栏的默认大小')},
+ sw(t){const k=t.dataset.k;const on=!t.classList.contains('on');t.classList.toggle('on',on);t.setAttribute('aria-checked',on);setCfg(k,k==='enFont'?(on?'gbenor':'keep'):on)},
+ seg(t){SV.bumpSel=bumpOf(t);const k=t.dataset.k;const v=t.dataset.num?Number(t.dataset.v):t.dataset.v;setCfg(k,v);if(k==='fontFamily')applyFont(v);renderSettings()},
+ eng(t){SV.bumpSel=bumpOf(t);setCfg('engine',t.dataset.v,true);renderSettings()},
+ preset(t){SV.bumpSel=bumpOf(t);W.bumpSel=SV.bumpSel;const p=PRESETS[+t.dataset.i];S.cfg.model=p.m;setCfg('baseUrl',p.u);if($('#wiz').classList.contains('on'))renderWizard();else renderSettings();toast('已填入 '+p.n+(p.u.includes('127.0.0.1')?'':'，再填上 API Key'))},
+ togglekey(t){const i=t.previousElementSibling;if(!i)return;if(i.value==='********'){i.select();toast('输入新密钥可替换已存密钥');return}i.type=i.type==='password'?'text':'password';t.textContent=i.type==='password'?'显示':'隐藏'},
+ async detectai(){const r0=$('#lmRes');if(r0)r0.textContent='正在找本机模型…';
+   try{const r=await call('/api/detect-local-models');SV.models=r.models||[];renderSettings();const r1=$('#lmRes');if(r1)r1.textContent=SV.models.length?'找到 '+SV.models.length+' 个本机模型，在上面选一个':'没找到运行中的 Ollama 或 LM Studio，请先打开它们'}
+   catch(e){const r1=$('#lmRes');if(r1)r1.textContent='查找失败：'+e.message}},
+ async testai(){const el=$('#taRes');el.className='res';el.textContent='测试中…';
+   try{if(!await finishSettings())throw new Error('请先检查设置或重新输入服务密钥');const r=await call('/api/test-ai',{method:'POST',body:JSON.stringify(mergedCfg())});el.className='res ok';el.textContent='✓ 端子排接线图 → '+(r.sample||'')}
+   catch(e){el.className='res bad';el.textContent='✗ '+e.message}},
+ async pickcfgdir(){try{const r=await call('/api/pick?kind=folder');if(r.paths&&r.paths[0]){setCfg('outputDir',r.paths[0],true);renderSettings()}}catch(e){toast(e.message)}},
+ clrcfgdir(){setCfg('outputDir',S.info?.defaultOutputDir||'',true);renderSettings()},
+ sch(t){SV.bumpSel=bumpOf(t);const key=t.dataset.g==='zh'?'layoutSchemes':'layoutSchemesEnZh';let a=(cv(key)||[]).slice();const v=t.dataset.v;
+   if(a.includes(v)){if(a.length===1)return toast('每个翻译方向至少保留一种排版方案。');a=a.filter(x=>x!==v)}else a.push(v);
+   setCfg(key,SCH[t.dataset.g].map(s=>s[0]).filter(x=>a.includes(x)));renderSettings()},
+ schall(t){const g=t.dataset.g;setCfg(g==='zh'?'layoutSchemes':'layoutSchemesEnZh',SCH[g].map(s=>s[0]));renderSettings()},
+ schrec(t){const g=t.dataset.g;setCfg(g==='zh'?'layoutSchemes':'layoutSchemesEnZh',['smart']);renderSettings()},
+ thm(t){SV.bumpSel=bumpOf(t);applyThemeMode(t.dataset.v);renderSettings()},
+ accent(t){SV.bumpSel=bumpOf(t);const c=t.dataset.c||'';try{if(c)localStorage.setItem('cadtrans_accent',c);else localStorage.removeItem('cadtrans_accent')}catch(e){}applyAccent(c);renderSettings()},
+ motion(t){const on=!t.classList.contains('on');t.classList.toggle('on',on);if(!on)document.documentElement.dataset.motion='off';else delete document.documentElement.dataset.motion;save('motion',on?'on':'off')},
+ wpup(){$('#wpIn').click()},
+ async wpclear(){try{await call('/api/wallpaper',{method:'DELETE'});if(S.info)S.info.hasWallpaper=false;applyThemeMode('system');renderSettings();toast('已移除壁纸')}catch(e){toast('移除失败：'+e.message)}},
+ async opendir(t){
+   if(S.demo)return toast('演示模式下不会打开真实目录');
+   if(!await finishSettings())return;
+   try{await call('/api/open-directory',{method:'POST',body:JSON.stringify({kind:t.dataset.kind})})}
+   catch(e){toast('无法打开文件夹。'+e.message)}
+ },
+ async outroot(){try{await call('/api/job/open-folder');toast(S.demo?'演示模式：不会真的打开文件夹':'已打开输出目录')}catch(e){toast('打开失败：'+e.message)}},
+ resumepaste(){
+   const job=curJob();
+   if(S.busy||!CADFlow.canResumePaste(job))return;
+   if(nEdits())return toast('请先点「保存校对」，再继续助手任务。');
+   if(!window.CADPaste?.open)return toast('本机任务组件未载入，请重新打开 CADTrans。');
+   return window.CADPaste.open({id:job.id});
+ },
+ handoff(){startHandoff()},
+ startapi(){startJob('api')},
+};
+
+/* 外观：主题 / 壁纸 / 字体 / 强调色 */
+function applyThemeMode(mode){
+  try{localStorage.setItem('cadtrans_theme',mode)}catch(e){}
+  const dark=mode==='dark'||((mode==='system'||mode==='wallpaper')&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches);
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  const wp=mode==='wallpaper'&&S.info&&S.info.hasWallpaper&&!S.demo;
+  document.body.classList.toggle('wp',!!wp);
+  document.body.style.backgroundImage=wp?`linear-gradient(rgba(15,23,42,.18),rgba(15,23,42,.28)),url('/api/wallpaper?t=${Date.now()}')`:'';
+}
+function applyFont(f){CADAppearance.apply(f,cv('glassOpacity'),FONTS)}
+function applyAccent(c){
+  const r=document.documentElement.style;
+  if(!/^#[0-9a-f]{6}$/i.test(c||'')){['--acc','--acc2','--accfill','--accbg'].forEach(k=>r.removeProperty(k));return}
+  r.setProperty('--acc',c);r.setProperty('--acc2',c);r.setProperty('--accfill',c);r.setProperty('--accbg',c+'26');
+}
+/* 速记小游戏（工程词汇四选一） */
+const QZ={cur:null,answered:false,total:0,correct:0};
+function quizDlg(){
+  openModal(`<div class="dlg" style="width:min(640px,94vw)"><h3>速记小游戏 · 工程词汇</h3><div class="qz">
+  <div class="qm"><span id="qcat"></span><span id="qscore">得分 ${QZ.correct} / ${QZ.total}</span></div>
+  <div class="qw" id="qword">…</div><div class="qopts" id="qopts"></div><div class="qfb" id="qfb">按 1~4 或点选答案</div>
+  <div class="qm"><span id="qsrc"></span></div></div>
+  <div class="row"><button class="btn" data-act="qnext">换一题</button></div></div>`);
+  loadQuiz();
+}
+async function loadQuiz(){
+  QZ.answered=false;
+  try{const d=await call('/api/quiz-question');QZ.cur=d;
+    if(!$('#qopts'))return;
+    $('#qword').textContent=d.question||'';$('#qcat').textContent='【'+(d.category||'工程术语')+'】';
+    $('#qsrc').textContent='来源：'+(d.source||'词库')+' · 词库 '+(d.poolSize||50)+'+ 条';
+    const fb=$('#qfb');fb.className='qfb';fb.textContent='按 1~4 或点选答案';
+    $('#qopts').innerHTML=(d.options||[]).map((o,i)=>`<button data-act="qans" data-i="${i}"><b style="opacity:.55">${i+1}</b> ${esc(o)}</button>`).join('');
+  }catch(e){const w=$('#qword');if(w)w.textContent='读取题目失败，点「换一题」重试'}
+}
+function answerQuiz(i){
+  if(QZ.answered||!QZ.cur||!$('#qopts'))return;QZ.answered=true;QZ.total++;
+  const ok=i===QZ.cur.answerIndex;if(ok)QZ.correct++;
+  $('#qscore').textContent='得分 '+QZ.correct+' / '+QZ.total+'（'+Math.round(QZ.correct/QZ.total*100)+'%）';
+  CADFloat.all('#qopts button').forEach((b,k)=>{b.disabled=true;if(k===QZ.cur.answerIndex)b.classList.add('right');else if(k===i)b.classList.add('wrong')});
+  const fb=$('#qfb');fb.className='qfb '+(ok?'ok':'bad');
+  fb.innerHTML=ok?'<b>答对了！</b> 马上换下一题…':'<b>答错了</b>，正确答案：<b>'+esc((QZ.cur.options||[])[QZ.cur.answerIndex])+'</b>';
+  setTimeout(()=>{if(QZ.answered&&$('#qopts'))loadQuiz()},1800);
+}
+/* 术语与记忆库检索 */
+function gloDlg(){
+  openModal(`<div class="dlg" style="width:min(720px,94vw)"><h3>查术语 / 记忆库</h3>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input type="text" id="gq" placeholder="输入中文或英文" style="flex:1;min-width:200px;height:36px" aria-label="搜索术语" data-focus>
+  <div class="seg2" role="group" aria-label="来源"><button data-src="all">全部</button><button data-src="mem">记忆库</button><button data-src="glo">术语表</button></div></div>
+  <div id="gstat" style="color:var(--mute);font-size:13px">正在读取…</div><div class="glist" id="glist"></div>
+  </div>`);
+  const q=$('#gq');q.oninput=()=>searchGlossary();
+  CADFloat.all('#modal [data-src]').forEach(b=>b.onclick=()=>setGloSource(b.dataset.src));
+  setGloSource(S.gsrc);
+}
+function setGloSource(src){
+  S.gsrc=src||'all';
+  CADFloat.all('#modal [data-src]').forEach(b=>b.classList.toggle('on',b.dataset.src===S.gsrc));
+  searchGlossary();
+}
+function searchGlossary(){
+  clearTimeout(searchGlossary._t);
+  searchGlossary._t=setTimeout(async()=>{
+    const qi=$('#gq');if(!qi)return;const q=qi.value.trim();
+    const j=S.view!==0&&curJob();const gl=$('#setp').classList.contains('on')?cv('glossaries'):j?(j.glossaries||[]):S.set.glossaries;
+    try{
+      const r=await call('/api/glossary-search',{method:'POST',body:JSON.stringify({q,source:S.gsrc,glossaries:gl})});
+      const items=r.items||[];const st=$('#gstat');if(!st)return;
+      st.textContent=(q||S.gsrc!=='all'?'命中 '+(r.matchedCount!=null?r.matchedCount:items.length)+' 条 · ':'')+'共 '+(r.total||0)+' 条（记忆库 '+(r.totalMem||0)+' · 术语表 '+(r.totalGlo||0)+'）';
+      $('#glist').innerHTML=items.length?items.slice(0,300).map(it=>{const s=it.source||it.src||'词库';return `<div class="gi"><span class="tag ${String(s).includes('记忆')?'':'ok'}">${esc(s)}</span><b title="${esc(it.zh)}">${esc(it.zh)}</b><span style="color:var(--mute)">⇄</span><span class="en" title="${esc(it.en)}">${esc(it.en)}</span></div>`}).join(''):`<div class="empty">${q?'没有找到匹配的术语':'还没有术语。添加术语表或完成一次翻译后会自动积累。'}</div>`;
+    }catch(e){const st=$('#gstat');if(st)st.textContent='读取失败：'+e.message}
+  },150);
+}
+/* 图纸热词：当前任务里出现的词条，按图纸次序或出现次数 */
+async function keywordsDlg(){
+  openModal(`<div class="dlg" style="width:min(720px,94vw)"><h3>图纸热词</h3>
+  <div style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span id="kwn" style="color:var(--mute);font-size:13px">正在读取…</span><div class="seg2" role="group" aria-label="排序"><button data-kw="order">按图纸次序</button><button data-kw="freq">按出现次数</button></div></div>
+  <div class="glist" id="kwl"></div></div>`);
+  CADFloat.all('#modal [data-kw]').forEach(b=>b.onclick=()=>{S.kwSort=b.dataset.kw;renderKeywords()});
+  try{const r=await call('/api/drawing-keywords'+(S.cur?'?id='+encodeURIComponent(S.cur):''));S.kw=r.items||[]}catch(e){S.kw=[];const n=$('#kwn');if(n)n.textContent='读取失败：'+e.message;return}
+  renderKeywords();
+}
+function renderKeywords(){
+  const l=$('#kwl');if(!l)return;
+  CADFloat.all('#modal [data-kw]').forEach(b=>b.classList.toggle('on',b.dataset.kw===S.kwSort));
+  const it=[...S.kw];if(S.kwSort==='freq')it.sort((a,b)=>b.count-a.count||a.index-b.index);else it.sort((a,b)=>a.index-b.index);
+  $('#kwn').textContent=S.kw.length+' 条'+(S.kw.length>60?'，显示前 60 条':'');
+  l.innerHTML=it.length?it.slice(0,60).map(x=>`<div class="gi"><span class="tag ${x.count>=3?'bad':''}">${'#'+Number(x.index)+' · '+Number(x.count)+' 次'}</span><b title="${esc(x.src)}">${esc(x.src)}</b><span style="color:var(--mute)">→</span><span class="en" title="${esc(x.dst||'待译')}">${esc(x.dst||'待译')}</span></div>`).join(''):'<div class="empty">还没有图纸词条，翻译后这里会自动出现。</div>';
+}
+function pasteDirDlg(){
+  openModal(`<div class="dlg"><h3>扫描文件夹</h3>
+    <div class="scan-fields">
+      <div class="scan-path"><input type="text" id="scanIn" placeholder="在这里粘贴文件夹路径" aria-label="文件夹路径" data-focus>
+        <button class="btn" data-act="browsefolder">选择文件夹</button></div>
+      <div class="scan-actions"><label><input type="checkbox" id="scanSub" ${load('scanSub')==='no'?'':'checked'}>包含子文件夹</label>
+        <small>下次沿用此选项</small>
+        <button class="btn primary" data-act="doscan">扫描</button></div>
+    </div></div>`);
+  const i=$('#scanIn');
+  i.onkeydown=e=>{
+    if(e.key==='Enter'&&!e.repeat&&!e.isComposing&&e.keyCode!==229){
+      e.preventDefault();A.doscan();
+    }
+  };
+}
+function logsDlg(){CADTaskTools.open(true)}
+
+/* ---------------- Data flow ---------------- */
+let audioCtx=null;
+function playChime(type){
+  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!audioCtx)audioCtx=new AC();if(audioCtx.state==='suspended')audioCtx.resume();
+    const now=audioCtx.currentTime,o=audioCtx.createOscillator(),g=audioCtx.createGain();o.connect(g);g.connect(audioCtx.destination);
+    if(type==='done'){o.type='triangle';o.frequency.setValueAtTime(523.25,now);o.frequency.exponentialRampToValueAtTime(783.99,now+.18);g.gain.setValueAtTime(.25,now);g.gain.exponentialRampToValueAtTime(.001,now+.6);o.start(now);o.stop(now+.6)}
+    else{o.type='sine';o.frequency.setValueAtTime(440,now);o.frequency.setValueAtTime(554.37,now+.12);g.gain.setValueAtTime(.2,now);g.gain.exponentialRampToValueAtTime(.001,now+.45);o.start(now);o.stop(now+.45)}
+  }catch(e){}
+}
+function notifyDesktop(title,body){
+  try{if(!S.notify)return;if('Notification' in window&&Notification.permission==='granted')new Notification(title,{body,icon:'/icon.png'})}catch(e){}
+}
+function onStatusChange(j){
+  if(S.demo)return;
+  if(j.status==='waiting_finalize'){playChime('prompt');notifyDesktop('CADTrans 翻译完成','「'+j.name+'」请审阅后生成 DWG')}
+  else if(j.status==='done'){playChime('done');notifyDesktop('CADTrans 回写生成完成','「'+j.name+'」任务完成，请检查每份图纸的复核结果')}
+  else if(j.status==='error'){notifyDesktop('CADTrans 任务出错','「'+j.name+'」：'+(j.err||j.stage||''))}
+}
+/* ---------------- Actions ---------------- */
+const A={
+ go(t){const i=+t.dataset.i;if(i===S.view||S.busy)return;if(i===2&&S.cur&&CADReviewShelf.count(S.cur))return selectJob(S.cur,2);if(S.view===2)return guardEdits(()=>setView(i));setView(i)},
+ drawer(){openDrawer(!S.drawer)},
+ closeAll(){if($('#modal.on'))return A.closeModal();openDrawer(false);S.pop=null;if(S.view===0)renderImport()},
+ closeModal(){
+   if(S.confirmDel?.pending)return;
+   // Dismiss only the decision, never the pending work or the review edits.
+   S.pendingNav=S.navOwner=S.confirmStop=S.clean=null;
+   closeModal();
+ },
+ cancelModal(){A.closeModal()},
+ theme(){applyThemeMode(document.documentElement.dataset.theme==='dark'?'light':'dark')},
+ pastedir(){pasteDirDlg()},
+ async browsefolder(){
+   const i=$('#scanIn');if(!i)return;
+   const r=await call('/api/pick?kind=folder');
+   if(i.isConnected&&r.paths?.[0]){i.value=r.paths[0];i.focus()}
+ },
+ async doscan(){
+   const i=$('#scanIn'),dir=i?.value.trim(),check=$('#scanSub');
+   if(!dir){i?.focus();return toast('请先填写文件夹路径')}
+   const fields=i.closest('.scan-fields'),run=fields.querySelector('[data-act=doscan]');
+   if(run.disabled)return;
+   const recursive=check.checked;
+   const valid=()=>i.isConnected&&i.value.trim()===dir&&check.checked===recursive;
+   run.disabled=true;run.textContent='扫描中…';
+   try{
+     const result=await call('/api/scan-dir',{method:'POST',body:JSON.stringify({dir,recursive})});
+     if(!valid())return;
+     const files=await CADFlow.scanResult(result,i.ownerDocument);
+     if(!valid()||!files)return;
+     save('scanSub',recursive?'yes':'no');
+     if(!files.length)return toast('这个文件夹里没找到 DWG');
+     closeModal();addPaths(files);toast('已加入 '+files.length+' 张图纸');
+   }catch(e){if(valid())toast('扫描失败：'+e.message)}
+   finally{run.disabled=false;run.textContent='扫描'}
+ },
+ clearfiles(){S.files=[];renderImport()},
+ glosearch(){gloDlg()},
+ keywords(){keywordsDlg()},
+ async jobfolder(t,e){e.stopPropagation();try{await call('/api/job/open-folder?id='+encodeURIComponent(t.dataset.id));toast(S.demo?'演示模式：不会真的打开文件夹':'已打开输出文件夹')}catch(er){toast('打开失败：'+er.message)}},
+ settings(){openSettings()},
+ quiz(){quizDlg()},
+ qnext(){loadQuiz()},
+ qans(t){answerQuiz(+t.dataset.i)},
+ browse(t,e){if(e.target.closest('button'))return;$('#fileIn').click()},
+ async pickdwg(){if(S.demo){addPaths((await demoApi('/api/pick?kind=dwg')).paths);return}
+   try{const r=await api('/api/pick?kind=dwg');addPaths(r.paths||[])}catch(e){if(e.status===409)return toast(e.message);$('#fileIn').click()}},
+ async pickdir(){
+   if(S.busy||S.uploads||S.handoff||S.view!==0)return;
+   const batch=S.files;
+   const valid=()=>batch===S.files&&!S.busy&&!S.handoff&&S.view===0;
+   S.uploads=(S.uploads||0)+1;renderImport();
+   try{
+     const r=await call('/api/pick?kind=folder');
+     const dir=r.paths?.[0];
+     if(!dir||!valid())return;
+     const result=await call('/api/scan-dir',{method:'POST',body:JSON.stringify({dir,recursive:load('scanSub')!=='no'})});
+     if(!valid())return;
+     const files=await CADFlow.scanResult(result);
+     if(!valid()||!files)return;
+     if(!files.length)return toast('这个文件夹里没找到 DWG');
+     addPaths(files);toast('已加入 '+files.length+' 张图纸');
+   }catch(e){if(valid())toast('扫描失败：'+e.message)}
+   finally{S.uploads--;if(S.view===0)renderImport()}
+ },
+ rmfile(t){S.files.splice(+t.dataset.i,1);renderImport()},
+ pop(t){const k=t.dataset.k;S.pop=S.pop===k?null:k;renderImport();const i=$('#outIn');if(i)i.focus()},
+ setdir(t){S.set.direction=t.dataset.v;S.pop=null;renderImport()},
+ seteng(t){S.set.engine=t.dataset.v;S.pop=null;renderConn();renderImport()},
+ mem(t){S.set.useMemory=t.checked;syncStaged()},
+ rmglo(t){S.set.glossaries.splice(+t.dataset.i,1);renderImport()},
+ async addglo(){try{const r=await call('/api/pick?kind=glossary');(r.paths||[]).forEach(p=>{if(!S.set.glossaries.includes(p))S.set.glossaries.push(p)});renderImport()}catch(e){if(e.status===409)return toast(e.message);$('#gloIn').click()}},
+ useoutdefault(){S.set.outDir=S.cfg?.outputDir||S.info?.defaultOutputDir||'';syncStaged();renderImport()},
+ async pickout(){try{const r=await call('/api/pick?kind=folder');if(r.paths&&r.paths[0]){S.set.outDir=r.paths[0];syncStaged();renderImport()}}catch(e){toast(e.message)}},
+ start(){startJob()},
+ logs(){logsDlg()},
+ cancel(){
+   const j=curJob();if(!j)return;
+   S.confirmStop={id:j.id,revision:CADFlow.revision(j)};
+   confirmDlg('中断这个任务？','正在处理的部分可能需要重做。之后可点「重试」继续。','中断任务','docancel')
+ },
+ async docancel(){
+   closeModal();const j=S.confirmStop;S.confirmStop=null;
+   if(!j||j.id!==S.cur)return toast('当前任务已改变，请重新核对。');
+   try{
+     await call(CADFlow.controlURL('cancel',j),{method:'POST'});await refreshJobs();
+     if(S.cur===j.id){await loadDetail();renderTranslate();renderSteps()}
+   }catch(e){toast('中断失败：'+e.message);await refreshJobs()}
+ },
+ async retry(){
+   const j=curJob();if(!j||S.busy)return;
+   try{
+     await call(CADFlow.controlURL('retry',j),{method:'POST'});await refreshJobs();
+     if(S.cur===j.id){await loadDetail();renderTranslate();S.lastStep=1}
+     toast('已重新开始')
+   }catch(e){toast('重试失败：'+e.message);await refreshJobs()}
+ },
+ newjob(){guardEdits(()=>{openDrawer(false);closeModal();S.cur=null;S.detail=null;S.edits={};if(!S.files.length){resetImport();renderConn()}setView(0)})},
+ filter(t){S.rv.filter=t.dataset.k;if(S.rv.mode==='card')S.rv.q='';rebuildQueue();renderReview()},
+ mode(t){
+   const R=S.rv,mode=t.dataset.k;
+   if(mode===R.mode)return;
+   const id=mode==='card'?focusedRow():R.queue[R.idx];
+   if(mode==='card'){
+     if(['unsure','mod'].includes(R.filter))R.filter='all';
+     R.q='';
+   }
+   R.mode=mode;rebuildQueue(id);
+   if(mode==='table'){positionTable(id);R.focusRow=id}
+   renderReview();
+ },
+ pass(){passCur()},prev(){go(S.rv.idx-1)},next(){go(S.rv.idx+1)},first(){go(0)},
+ open(t){S.rv.mode='card';S.rv.filter='all';S.rv.q='';rebuildQueue(+t.dataset.id);renderReview()},
+ pg(t){S.rv.page+=+t.dataset.d;renderTable()},
+ async openfolder(){try{await call('/api/job/open-folder?id='+encodeURIComponent(S.cur));toast(S.demo?'演示模式：不会真的打开文件夹':'已打开输出文件夹')}catch(e){toast('打开失败：'+e.message)}},
+ async openfile(t){try{await call('/api/open?select=1&path='+encodeURIComponent(t.dataset.p));toast(S.demo?'演示模式：不会真的打开文件':'已在文件夹中定位')}catch(e){toast(e.message)}},
+ notes(){openModal(`<div class="dlg" style="width:min(720px,94vw)"><h3>交付须知</h3><pre>${esc(S.detail.notesText)}</pre></div>`)},
+ backreview(){if(CADReviewShelf.count(S.cur))return selectJob(S.cur,2);S.rv.lastId=null;setView(2)},
+ async openjob(t){const id=t.dataset.id;if(id===S.cur&&nEdits()){openDrawer(false);return}return CADReviewNav.openTask(id)}
+};
+Object.assign(A,SA,GUIDE_ACTIONS,WORKFLOW_ACTIONS,CADTaskTools.actions,CADReviewNav.actions,CADHistory.actions);
+CADFlow.slotEvents($('#s2'));
+CADFloat.on('click',e=>{
+  const t=e.target.closest('[data-act]');
+  if(S.confirmDel?.pending)return;
+  if(!e.target.closest('.chipw')&&S.pop){S.pop=null;if(S.view===0)renderImport()}
+  if(!t||S.gone||t.tagName==='INPUT'||W.writing||S.cleaning||S.exampleBusy||S.busyNav)return;
+  if(t.id==='scrim'||t.dataset.act){const f=A[t.dataset.act];if(f)Promise.resolve(f(t,e)).catch(err=>toast(err.message))}
+});
+CADFloat.on('change',e=>{
+  const t=e.target;if(!t.dataset)return;
+  if(t.dataset.act==='mem')return A.mem(t);
+  if(!t.closest('#setp,#wiz'))return;
+  const a2=t.dataset.act2;
+  if(a2==='applymodel'){const m=SV.models[+t.value];if(!m||t.value==='')return;Object.assign(S.cfg,{model:m.name,apiKey:'',batchSize:15,concurrency:1});setCfg('baseUrl',m.url);renderSettings();toast('已填入本机模型 '+m.name+'（每批 15 / 并发 1）');return}
+  if(a2==='accentpick'){try{localStorage.setItem('cadtrans_accent',t.value)}catch(er){}applyAccent(t.value);return}
+  if(t.dataset.k&&t.tagName==='SELECT'){setCfg(t.dataset.k,t.value);if($('#setp').classList.contains('on'))renderSettings()}
+});
+CADFloat.on('focusin',e=>{
+  const input=e.target;
+  if(input.dataset?.k==='apiKey'&&input.value==='********')input.select();
+});
+CADFloat.on('focusout',e=>{
+  const input=e.target;
+  if(input.dataset?.k==='apiKey'&&cv('apiKey')==='********'){input.type='password';input.value='********'}
+});
+CADFloat.on('input',e=>{const t=e.target;if(!(t.dataset&&t.dataset.k&&t.closest('#setp,#wiz')&&t.tagName!=='SELECT'))return;let v=t.value;if(t.dataset.ty==='num'){const n=Number(v);if(v===''||!isFinite(n))return;v=n}setCfg(t.dataset.k,v)});
+$('#wpIn').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
+  try{const fd=new FormData();fd.append('file',f);await call('/api/wallpaper',{method:'POST',body:fd});if(S.info)S.info.hasWallpaper=true;applyThemeMode('wallpaper');if($('#setp').classList.contains('on'))renderSettings();toast('壁纸已更换')}catch(er){toast('上传壁纸失败：'+er.message)}};
+window.addEventListener('resize',placeInd);
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(placeInd);
+CADFloat.on('keydown',e=>{
+  const d=e.currentTarget;
+  if(S.busyNav||e.defaultPrevented||d.querySelector('dialog:modal'))return;
+  const layer=CADPanels.topLayer(d);
+  if(e.key==='Tab'){
+    if(layer){
+      const stops=[...layer.querySelectorAll('button,input,select,textarea,summary,[href],[tabindex="0"]')]
+        .filter(el=>el.tabIndex>=0&&!el.disabled&&!el.closest('[inert]')&&el.getClientRects().length);
+      const active=stops.indexOf(layer.ownerDocument.activeElement);
+      if(active<0||active===(e.shiftKey?0:stops.length-1)){
+        e.preventDefault();stops[e.shiftKey?stops.length-1:0]?.focus();
+      }
+      return;
+    }
+  }
+  if(layer?.id==='panel-away')return;
+  if((e.ctrlKey||e.metaKey)&&!e.shiftKey&&!e.altKey&&e.key.toLowerCase()==='s'&&S.view===2&&!layer){
+    e.preventDefault();
+    if(!S.busy&&!S.gone&&!e.isComposing&&nEdits())submitReview(false);
+    return;
+  }
+  if(S.gone||e.isComposing||e.keyCode===229||S.busy||W.writing||S.cleaning)return;
+  if(e.key==='Escape'&&!S.cleaning){
+    if(layer){
+      e.preventDefault();
+      layer.querySelector('[data-panel-close]')?.click();
+      return;
+    }
+    if(S.pop){S.pop=null;renderImport();return}
+    if(S.view===2&&S.rv.mode==='card'){cancelEdit()}return;
+  }
+  if($('#qopts')&&/^[1-4]$/.test(e.key)){e.preventDefault();answerQuiz(+e.key-1);return}
+  if(S.busyNav||!curJob()||S.view!==2||S.rv.mode!=='card'||$('#shelf-conflict')||$('#task-details')||$('#modal').classList.contains('on')||S.drawer||$('#setp').classList.contains('on')||$('#wiz').classList.contains('on'))return;
+  const tg=e.target,inTa=tg.id==='dstTa',isIn=/^(INPUT|TEXTAREA|SELECT)$/.test(tg.tagName);
+  if(e.key==='Enter'&&!e.shiftKey&&(inTa||!isIn)&&tg.tagName!=='BUTTON'){e.preventDefault();passCur();return}
+  if(isIn)return;
+  if(e.key==='ArrowLeft'){e.preventDefault();go(S.rv.idx-1)}
+  else if(e.key==='ArrowRight'){e.preventDefault();go(S.rv.idx+1)}
+  else if(e.key==='e'||e.key==='E'){const ta=$('#dstTa');if(ta){e.preventDefault();ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length)}}
+});
+$('#fileIn').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)handleFileObjs(fl)};
+$('#gloIn').onchange=e=>{const fl=[...e.target.files];e.target.value='';if(fl.length)handleFileObjs(fl)};
+window.addEventListener('beforeunload',e=>{if(!S.gone&&(nEdits()||CADReviewShelf.count()||SV.dirty||S.cleaning||S.savingDocument||S.busy||S.busyNav)){e.preventDefault();e.returnValue=''}});
+
+/* ---------------- boot ---------------- */
+async function refreshSysStats(){
+  try{const s=await api('/api/system-stats');const el=$('#sysmon');if(!el)return;
+    CADAppearance.updateStats(el,s);
+  }catch(e){}
+}
+function addPaths0(ps){ps.forEach(p=>S.files.push({path:p,name:base(p)}))}
+boot();
+</script>
+<script src="paste.js"></script>
+</body>
+</html>

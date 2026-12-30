@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>CADTrans 图纸翻译</title>
+  <defs>
+    <linearGradient id="paper" x1=".12" x2=".85" y1="0" y2="1">
+      <stop stop-color="#7055ef"/>
+      <stop offset="1" stop-color="#4930bd"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#paper)"/>
+  <path fill="#fff" d="M9 28C9 18 16 11 26 11H42V21H27Q19 21 19 29V35Q19 43 27 43H30V53H26C16 53 9 46 9 36Z"/>
+  <path fill="#bab1ff" d="M42 11L52 21H42Z"/>
+  <path fill="#a8f8eb" d="M25 26H54V36H45V53H35V36H25Z"/>
+</svg>

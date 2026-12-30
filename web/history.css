@@ -1,0 +1,54 @@
+/* The action row stays visible as history updates. Keep all actions in reach
+   even at the 304 px detached minimum. */
+#drawer .history-actions{gap:6px}
+#drawer .history-actions .btn{padding-inline:9px;font-size:13px}
+#drawer .history-actions [data-act=outroot]{flex:1}
+#drawer :is(.shelf-link,.draft-n)[hidden],#history-delete [hidden]{display:none}
+#drawer .tj{padding:0;min-height:70px}
+#drawer .tj:hover{transform:none}
+#drawer .tj [data-act=openjob]{padding:9px 38px 9px 12px;cursor:pointer;border-radius:inherit}
+#drawer .tj .history-date{font-variant-numeric:tabular-nums;font-size:12px}
+#drawer .tj .history-info{font-size:12px;line-height:1.55}
+#drawer .tj [data-act=jobfolder]{top:35px}
+#drawer .tj [data-act=jobfolder] svg{width:16px;height:16px}
+#drawer .tj [data-act=jobfolder]:hover{background:var(--accbg);color:var(--acc)}
+#drawer .tj [data-act]:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+
+/* Confirmation deliberately has no resize controls of its own. Keep both
+   the close button and the two decisions visible while the body scrolls. */
+#modal #history-delete{width:min(492px,100%);max-height:min(92dvh,calc(100dvh - var(--panel-top) - 8px));gap:14px;padding:19px 21px 20px}
+#history-delete .panel-content{font-size:14px;line-height:1.6;gap:9px;overflow-wrap:anywhere;scrollbar-width:thin}
+#history-delete .delete-summary{display:flex;flex-direction:column;gap:10px;padding:2px}
+#history-delete .delete-job b{display:block;font-size:16px;user-select:text;max-height:3lh;overflow:auto;scrollbar-width:thin}
+#history-delete time,#history-delete .delete-path,#history-delete li{color:var(--mute);font-size:13px;user-select:text}
+#history-delete .delete-output{display:grid;gap:5px;min-width:0;background:var(--card2);border:1px solid var(--line);padding:10px 12px;border-radius:11px}
+#history-delete .delete-meta{display:flex;align-items:center;justify-content:space-between;gap:4px 8px;flex-wrap:wrap}
+#history-delete .delete-meta .btn{height:29px;padding-inline:10px;font-size:13px}
+#history-delete summary{cursor:pointer;color:var(--acc);font-size:13px;font-weight:600;width:fit-content}
+#history-delete ul{padding-left:19px;margin:5px 0 1px}
+#history-delete li+li{margin-top:3px}
+#history-delete label{gap:8px;justify-content:flex-start;min-height:28px;cursor:pointer}
+#history-delete label:has(:disabled){cursor:default;color:var(--mute)}
+#history-delete input{width:16px;height:16px;flex:none;margin:0;accent-color:var(--acc)}
+#history-delete .delete-reason{color:var(--mute);font-size:13px;margin:3px 0 0 24px}
+#history-delete label:has(:checked)+.delete-reason{color:var(--warn)}
+#history-delete .delete-caution,#history-delete .delete-error{color:var(--warn);background:var(--warnbg);padding:7px 11px;border-radius:9px;font-size:13px}
+#history-delete .delete-error{color:var(--danger);background:var(--dangerbg)}
+#history-delete .row .btn{height:36px;padding-inline:15px;font-size:14px;justify-content:center}
+#history-delete .row .btn:disabled{opacity:.55;cursor:default}
+#history-delete[aria-busy=true] .delete-summary{pointer-events:none}
+@media (max-width:490px),(max-height:430px){
+  #modal #history-delete{padding:11px 14px 13px;gap:8px;max-height:calc(100dvh - var(--panel-top) - 8px)}
+  #history-delete .panel-heading h3{font-size:17px}
+  #history-delete .delete-summary{gap:7px}
+  #history-delete .panel-content{font-size:13px}
+  #history-delete .delete-job b{font-size:14px}
+  #history-delete .delete-output{padding:7px 9px}
+  #history-delete .row .btn{height:33px;padding-inline:11px;font-size:13px}
+}
+html[data-floating] #modal #history-delete{max-height:calc(100dvh - 16px)}
+@media (max-width:340px){
+  #drawer .history-actions{padding-inline:10px;gap:4px}
+  #drawer .history-actions .btn{padding-inline:7px}
+  #history-delete .row{gap:6px}
+}

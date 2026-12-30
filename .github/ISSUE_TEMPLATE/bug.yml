@@ -1,0 +1,37 @@
+name: 报告问题
+description: 安装、翻译、排版、校对或其他问题
+title: "[问题] "
+body:
+  - type: markdown
+    attributes:
+      value: 请尽量用内置练习图重现。不要上传实际工程图、企业术语表、完整日志、用户名、路径或连接密钥。
+  - type: input
+    id: versions
+    attributes:
+      label: 软件与系统版本
+      placeholder: CADTrans 1.1.9 / Windows 11 / AutoCAD 2024
+    validations:
+      required: true
+  - type: dropdown
+    id: sample
+    attributes:
+      label: 内置练习图能重现吗
+      options:
+        - 可以
+        - 仅其他图纸出现
+        - 尚未尝试
+        - 无法进入软件
+  - type: textarea
+    id: steps
+    attributes:
+      label: 你做了哪些操作
+      description: 从哪一步开始，点击什么后出现了问题。排版问题请注明文字、属性、块或表格。
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: 预期结果和实际结果
+      description: 出错提示请先去掉个人、单位、图纸和网络信息。
+    validations:
+      required: true
