@@ -2,6 +2,10 @@
 
 **Evidence commit** `e3bdfbf1c8e3dec0b1e5f319407d4489a2543a72`，发布分支 `release/1.1.9`。该提交保存应用、测试、合成样例及文档，提交后工作树干净。发布状态以 [Releases](https://github.com/Ceph-learner/CADTrans/releases) 和远端 `main` 为准。
 
+## 使用许可
+
+v1.1.9 发布后补充了 [CADTrans 软件使用许可 1.0](../LICENSE)。原标签和安装包保持不变。该版本许可由[发布页](https://github.com/Ceph-learner/CADTrans/releases/tag/v1.1.9)单独提供。后续打包时请核对许可版本、分发说明和第三方声明，确保使用者可以离线查阅。
+
 ## 实现与资料
 
 - [文字处理](../text.go) 使用通用图签和电气字根规则判断热词。[合成测试](../pipeline_test.go) 自建图元、术语和多列 Markdown 数据，不需要打开真实工程。
