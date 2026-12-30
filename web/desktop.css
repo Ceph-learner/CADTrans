@@ -1,0 +1,138 @@
+/* Windows desktop chrome shares the existing toolbar. Browser mode is unchanged. */
+html.desktop-window{
+  --toolbar-h:48px;--panel-top:calc(var(--toolbar-h) + 8px);
+  --caption-size:28px;--caption-gap:2px;--caption-inset:8px;
+  --caption-w:calc(3 * var(--caption-size) + 2 * var(--caption-gap) + var(--caption-inset))
+}
+.desktop-window body > header,.desktop-window #app > header,#desktop-drag{
+  app-region:drag;-webkit-app-region:drag;user-select:none
+}
+.desktop-window header :is(button,a,select,input,.tools,.sys-monitor,nav),#desktop-controls button{
+  app-region:no-drag;-webkit-app-region:no-drag
+}
+.desktop-window header .brand img{box-shadow:none;border-radius:0;-webkit-user-drag:none}
+#desktop-controls{
+  position:fixed;z-index:2147483645;top:0;right:0;display:flex;align-items:center;
+  height:var(--toolbar-h);width:var(--caption-w);background:none;
+  color:color-mix(in srgb,var(--ink) 42%,var(--mute));margin:0;
+  padding:0 var(--caption-inset) 0 0;gap:var(--caption-gap);user-select:none;
+  /* Keep empty space around and between the buttons available for dragging. */
+  pointer-events:none
+}
+.desktop-window[data-window-inactive] #desktop-controls{color:color-mix(in srgb,var(--mute) 82%,var(--card))}
+#desktop-controls::before{content:"";position:absolute;left:-5px;top:calc(50% - 8px);width:1px;height:16px;background:var(--line)}
+.desktop-window .top .tools .ib,#desktop-controls button{
+  flex:none;width:var(--caption-size);height:var(--caption-size);padding:0;border-radius:8px;
+  transition:background-color .12s,color .12s
+}
+.desktop-window .top .tools .ib svg{width:18px;height:18px}
+.desktop-window .top .badge{top:-4px;right:-4px}
+#desktop-controls button{
+  display:grid;place-items:center;background:transparent;box-shadow:none;pointer-events:auto;
+  color:inherit;border:0;min-width:0;min-height:0;margin:0;cursor:default
+}
+#desktop-controls button svg{height:16px;width:16px;stroke-width:1.2;pointer-events:none}
+#desktop-controls button:focus-visible{outline:2px solid var(--acc);outline-offset:-2px}
+#desktop-controls button:disabled{opacity:.5}
+#desktop-controls button:enabled:hover{color:var(--ink);background-color:color-mix(in srgb,var(--ink) 8%,transparent)}
+#desktop-controls button:enabled:active{background-color:color-mix(in srgb,var(--ink) 14%,transparent)}
+#desktop-controls button[data-window=close]:enabled:hover{color:var(--danger);background-color:color-mix(in srgb,var(--danger) 11%,transparent)}
+#desktop-controls button[data-window=close]:enabled:active{background-color:color-mix(in srgb,var(--danger) 18%,transparent)}
+@media (forced-colors:active){
+  #desktop-controls button:enabled:hover{outline:1px solid Highlight;outline-offset:-2px}
+}
+.desktop-window #app{grid-template-rows:var(--toolbar-h) minmax(0,1fr) 28px}
+.desktop-window #app > .top{
+  grid-template-columns:minmax(max-content,1fr) auto minmax(max-content,1fr);
+  grid-template-rows:1fr;gap:14px;padding:0 18px
+}
+.desktop-window .top .brand{min-width:0;white-space:nowrap}
+.desktop-window .top .stepw,.desktop-window .top .tools{grid-row:auto;grid-column:auto}
+.desktop-window .top .st{height:36px;padding-inline:6px 11px;gap:6px;white-space:nowrap}
+.desktop-window .top .sind{height:36px;margin-top:-18px}
+.desktop-window .top .sep{width:18px}
+.desktop-window .top .conn{max-width:160px}
+.desktop-window .top .conn .dotc{flex:none}
+.desktop-window .top .conn.upd{max-width:96px}
+/* Include the caption in the right grid track so the steps stay centered. */
+.desktop-window .top .tools{min-width:0;gap:var(--caption-gap);margin-right:calc(var(--caption-w) - 8px)}
+.desktop-window .top .brand img{width:28px;height:28px}
+#desktop-drag{display:none;position:fixed;top:0;left:0;right:0;height:var(--toolbar-h);z-index:2147483644}
+.desktop-window body:has(:is(#wiz,#setp,#modal).on,dialog:modal,#panel-away) #desktop-drag{display:block}
+.desktop-window body:has(:is(#wiz,#setp,#modal,#drawer).on,dialog:modal) header{
+  app-region:no-drag;-webkit-app-region:no-drag
+}
+.desktop-window #wiz .wz,.desktop-window #setp .sheet,.desktop-window #modal .dlg{max-height:calc(100dvh - var(--panel-top) - 8px)}
+.desktop-window .wzh img{box-shadow:none;border-radius:0}
+.desktop-window dialog:modal{max-height:calc(100dvh - 70px)}
+@media (max-width:1280px){
+  .desktop-window .top .sep{width:10px}
+  .desktop-window .top .st{padding-right:9px}
+  .desktop-window .top .conn{max-width:134px}
+}
+@media (max-width:1140px){
+  .desktop-window #app > .top{gap:8px}
+  .desktop-window .top .brand span{display:none}
+  .desktop-window .top .conn.upd{flex:none;width:var(--caption-size);height:var(--caption-size);justify-content:center}
+  .desktop-window .top .conn.upd span{display:none}
+  .desktop-window .top .st{padding-inline:5px 8px;gap:5px}
+  .desktop-window .top .sep{width:6px}
+  .desktop-window .top .uibtn{padding-inline:8px}
+  .desktop-window .top .conn{font-size:13px;padding-inline:8px}
+}
+@media (max-width:950px){
+  .desktop-window .top .steps{gap:2px}
+  .desktop-window .top .st{padding-inline:6px;font-size:13px;gap:4px;height:34px}
+  .desktop-window .top .sind{height:34px;margin-top:-17px}
+  .desktop-window .top .st .n{width:23px;height:23px}
+  .desktop-window .top .sep{width:3px}
+  .desktop-window .top .conn{max-width:105px;padding-inline:7px;gap:5px}
+  .desktop-window .top .uibtn{font-size:13px}
+}
+@media (max-width:855px){
+  .desktop-window .top .st .n{display:none}
+  .desktop-window .top .st{padding-inline:10px}
+  .desktop-window .top .sep{width:4px}
+  .desktop-window #app > .top{gap:6px}
+}
+@media (max-width:720px){
+  .desktop-window #app{grid-template-rows:calc(var(--toolbar-h) + 42px) minmax(0,1fr) 28px}
+  .desktop-window #app>.top{grid-template-columns:1fr auto;grid-template-rows:var(--toolbar-h) 42px;padding-inline:10px;gap:0}
+  .desktop-window .top .stepw{grid-column:1/-1;grid-row:2}
+  .desktop-window .top .tools{grid-column:2;grid-row:1;margin-right:var(--caption-w)}
+}
+@media (max-width:420px){
+  .desktop-window #app>.top .brand{display:none}
+  .desktop-window #app>.top .tools{grid-column:1/-1;justify-self:end;max-width:calc(100vw - var(--caption-w) - 16px)}
+  .desktop-window #app>.top .conn{min-width:0;max-width:min(105px,calc(100vw - var(--caption-w) - 142px))}
+}
+@media (max-width:490px){
+  .desktop-window #drawer{top:var(--panel-top)}
+}
+/* Hit targets for the WebView portion of the resize border. The L-shaped
+   corners leave every pixel of the nearby caption buttons clickable. */
+.window-grips{
+  position:fixed;inset:0;z-index:2147483646;pointer-events:none;
+  padding:0;margin:0;user-select:none
+}
+.window-grips[hidden]{display:none}
+.window-grips > [data-edge]{
+  position:absolute;display:block;pointer-events:auto;touch-action:none;
+  app-region:no-drag;-webkit-app-region:no-drag
+}
+.window-grips :is([data-edge=n],[data-edge=s]){left:12px;right:12px;height:4px;cursor:ns-resize}
+.window-grips :is([data-edge=w],[data-edge=e]){top:12px;bottom:12px;width:4px;cursor:ew-resize}
+.window-grips [data-edge^=n]{top:0}
+.window-grips [data-edge^=s]{bottom:0}
+.window-grips [data-edge$=w]{left:0}
+.window-grips [data-edge$=e]{right:0}
+.window-grips :is([data-edge=nw],[data-edge=se]){width:12px;height:4px;cursor:nwse-resize}
+.window-grips :is([data-edge=sw],[data-edge=ne]){width:12px;height:4px;cursor:nesw-resize}
+.window-grips [data-edge^=n]::before,.window-grips [data-edge^=s]::before{
+  position:absolute;width:4px;height:12px;app-region:no-drag;-webkit-app-region:no-drag
+}
+.window-grips :is([data-edge=nw],[data-edge=ne])::before{content:"";top:0}
+.window-grips :is([data-edge=sw],[data-edge=se])::before{content:"";bottom:0}
+.window-grips [data-edge$=w]::before{left:0}
+.window-grips [data-edge$=e]::before{right:0}
+@media print{#desktop-controls,#desktop-drag,.window-grips{display:none!important}}

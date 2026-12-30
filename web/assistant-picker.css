@@ -1,0 +1,228 @@
+/* The first-run guide and both local task dialogs share one compact picker. */
+[data-picker]{
+  --picker-text:var(--pc,var(--ink));--picker-muted:var(--pm,var(--mute));
+  --picker-line:var(--pl,var(--line));--picker-bg:var(--card,var(--ps));
+  --picker-accent:var(--acc,var(--pri,#6442cb));--picker-tint:var(--accbg,var(--pri-light,#f1edff));
+  --picker-ok:var(--ok,#18724f);
+  container-type:inline-size;min-width:0;color:var(--picker-text);margin:16px 0;
+  font-size:14px;line-height:1.45;text-align:left
+}
+.cad-paste [data-picker]{margin:7px 0 10px;font-size:13px}
+[data-picker] :is(.as-head,.as-summary,.as-search,.as-query,.as-local){display:flex;align-items:center;gap:8px}
+[data-picker] .as-head{justify-content:space-between;gap:10px 18px;flex-wrap:wrap}
+[data-picker] .as-summary{gap:6px 10px;flex-wrap:wrap;min-width:0}
+[data-picker] .as-head .as-summary{flex:1 1 265px}
+[data-picker] .as-state{display:inline-flex;align-items:center;gap:7px;color:var(--picker-muted)}
+[data-picker] .as-state::before,[data-picker] .as-pin small::before{
+  content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.45;flex:none
+}
+[data-picker] .as-state.found::before,[data-picker] [data-mark=online] small::before{background:var(--picker-ok);opacity:1}
+[data-picker] [data-mark=found] small::before{background:var(--picker-accent);opacity:1}
+[data-picker] [data-mark=attention] small::before{background:var(--warn,#a56608);opacity:1}
+[data-picker] [data-mark=online] small{color:var(--picker-ok)}
+[data-picker] .as-state.failed{color:var(--warn,#915300)}
+[data-picker] .as-state.scanning::before{box-sizing:border-box;width:13px;height:13px;background:none;opacity:1;border:2px solid var(--picker-line);border-top-color:var(--picker-accent);animation:as-spin .8s linear infinite}
+@keyframes as-spin{to{transform:rotate(360deg)}}
+[data-picker] button.as-retry,[data-picker] button.as-more{
+  font:inherit;font-weight:600;font-size:13px;color:var(--picker-accent);background:none;
+  border:0;border-radius:6px;padding:4px 3px;min-height:28px;cursor:pointer;white-space:nowrap
+}
+[data-picker] :is(.as-retry,.as-more):hover{background:var(--picker-tint)}
+[data-picker] .as-search{min-width:0;flex:0 1 286px}
+[data-picker] .as-query{
+  min-width:60px;flex:1;gap:7px;border:1px solid var(--picker-line);border-radius:9px;
+  padding:0 10px;background:var(--picker-bg);color:var(--picker-muted)
+}
+[data-picker] .as-query svg{flex:none;width:15px;height:15px}
+[data-picker] .as-query:focus-within{border-color:var(--picker-accent);box-shadow:0 0 0 2px var(--picker-tint)}
+[data-picker] .as-query input[type=search]{
+  border:0;background:none;color:var(--picker-text);font:inherit;height:34px;margin:0;outline:none;
+  box-shadow:none;min-width:0;width:100%;padding:0;border-radius:0
+}
+[data-picker] .as-query input::placeholder{color:var(--picker-muted)}
+[data-picker] .as-pins{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin-top:11px}
+[data-picker] button.as-tool,[data-picker] .as-results button{
+  display:flex;align-items:center;gap:6px;font:inherit;color:var(--picker-text);
+  background:var(--picker-bg);border:1px solid var(--picker-line);border-radius:10px;font-weight:500;
+  text-align:left;padding:6px 10px;min-width:0;max-width:100%;cursor:pointer;min-height:32px;overflow-wrap:anywhere;
+  transition:background .12s,border-color .12s
+}
+[data-picker] button.as-tool:hover,[data-picker] .as-results button:hover{border-color:var(--picker-accent)}
+[data-picker] button.as-tool[aria-pressed=true],[data-picker] .as-results button[aria-selected=true]{
+  border-color:var(--picker-accent);background:var(--picker-tint);color:var(--picker-accent)
+}
+[data-picker] button.as-pin{
+  align-items:flex-start;justify-content:space-between;flex-direction:column;gap:5px;
+  min-height:66px;padding:11px 13px;line-height:1.35;border-radius:12px
+}
+[data-picker] button.as-tool b,[data-picker] .as-results b{font-weight:650}
+[data-picker] button.as-pin b{font-size:15px;font-family:"Segoe UI","Microsoft YaHei UI",sans-serif}
+[data-picker] button.as-generic{font-weight:600;white-space:nowrap;height:36px;border-radius:9px}
+[data-picker] :is(.as-label,small,.as-empty){font-size:12px;font-weight:400;color:var(--picker-muted)}
+[data-picker] .as-pin small{display:flex;align-items:center;gap:6px}
+[data-picker] .as-local{flex-wrap:wrap;margin:10px 0 0;gap:5px 7px}
+[data-picker] .as-label{font-size:13px;margin-right:3px}
+[data-picker] .as-local:not(.expanded) .as-tool:nth-of-type(n+5){display:none}
+[data-picker] .as-local .as-tool{border-radius:8px;font-size:13px;flex-wrap:wrap;gap:2px 7px;padding:5px 10px}
+[data-picker] .as-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+[data-picker] .as-results button{justify-content:space-between;flex-wrap:wrap;gap:2px 6px}
+[data-picker] .as-empty{margin-top:8px;font-size:13px}
+[data-picker].as-searching :is(.as-pins,.as-local),[data-picker] [hidden]{display:none!important}
+.cad-paste [data-picker] button.as-pin{gap:3px;padding-block:7px;min-height:54px}
+.cad-paste [data-picker] .as-pins{margin-top:7px}
+.cad-paste [data-picker] .as-local{margin-top:6px}
+@container (max-width:725px){
+  [data-picker] .as-pins{grid-template-columns:1fr .8fr .8fr 1.32fr;gap:6px}
+  [data-picker] button.as-pin{padding:9px;font-size:14px}
+  [data-picker] button.as-pin b{font-size:14px}
+  [data-picker] .as-search{flex:0 1 265px}
+  [data-picker] .as-query input[type=search]{height:30px}
+  [data-picker] button.as-generic{height:32px}
+  [data-picker] .as-head{gap:7px 12px}
+}
+@container (max-width:552px){
+  [data-picker] .as-head .as-summary,[data-picker] .as-search{flex:1 1 100%;justify-content:space-between}
+  [data-picker] .as-results,[data-picker] .as-pins{grid-template-columns:repeat(2,minmax(0,1fr))}
+  [data-picker] button.as-pin{gap:4px;min-height:52px;padding:7px 10px}
+  [data-picker] .as-summary{font-size:13px}
+  [data-picker] .as-head{gap:4px}
+  [data-picker] .as-state{flex:1}
+  [data-picker] .as-search{gap:6px}
+}
+@container (max-width:345px){
+  [data-picker] button.as-pin{padding:6px 8px;gap:3px}
+  [data-picker] button.as-pin b{font-size:13px}
+  [data-picker] .as-local .as-label{flex-basis:100%}
+  [data-picker] .as-results{grid-template-columns:1fr}
+  [data-picker] .as-query{padding-inline:7px}
+  [data-picker] .as-query input[type=search],[data-picker] button.as-generic{font-size:13px}
+}
+@media (max-height:660px){
+  [data-picker]{margin:10px 0 12px}
+  [data-picker] .as-pins{margin-top:6px}
+  [data-picker] button.as-pin{min-height:50px;padding-block:7px;gap:2px}
+  [data-picker] .as-local{margin-top:6px}
+}
+@media (prefers-reduced-motion:reduce){[data-picker] .as-state.scanning::before{animation:none}}
+
+
+/* On a desktop, keep the active tutorial, copy action and reply next to the
+   picker. Narrow layouts retain a single natural scrolling surface. */
+@media (min-width:760px) and (min-height:490px){
+  #wiz .wz[data-step="1"]{width:min(972px,95vw);height:min(646px,calc(100dvh - 80px));max-height:calc(100dvh - 62px)}
+  #wiz .wz[data-step="1"] .wzb{
+    display:grid;grid-template-columns:var(--list-width,268px) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);padding:0;overflow:hidden;min-height:0
+  }
+  #wiz .wz .as-side,#wiz .as-help,dialog.cad-paste .as-side,dialog.cad-paste .pTask{
+    min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scroll-padding-block:12px;
+    scrollbar-width:thin;scrollbar-color:color-mix(in srgb,var(--pm,var(--mute)) 35%,transparent) transparent
+  }
+  #wiz .wz .as-side{border-right:1px solid var(--line);padding:20px 17px}
+  #wiz [data-step="1"] .as-side h2{font-size:17px;margin:0 0 10px}
+  #wiz .as-help{background:var(--card);padding:22px 24px}
+  #wiz .as-help .setup-main{padding:0;margin:0;border:0;background:none}
+  #wiz .as-help .as-title{font-size:21px;line-height:1.35;margin-bottom:15px}
+  #wiz .as-help .as-title small{font-size:12px}
+  #wiz .as-help .assist-model{margin:16px 0 0;padding:12px 14px;background:var(--card2);border:1px solid var(--line);border-radius:12px;font-size:13px}
+  #wiz .as-help .assist-steps{font-size:14px;margin-block:10px 14px}
+  #wiz .as-help .assist-steps li+li{margin-top:7px}
+  #wiz .as-help .assist-model b{color:var(--ink);font-weight:600}
+  #wiz .as-help .local-steps{list-style:none;padding:0;counter-reset:local;line-height:1.55;margin-block:18px}
+  #wiz .as-help .local-steps li{position:relative;padding-left:33px;counter-increment:local}
+  #wiz .as-help .local-steps li+li{margin-top:14px}
+  #wiz .as-help .local-steps li::before{
+    content:counter(local);position:absolute;inset:0 auto auto 0;display:grid;place-items:center;
+    width:23px;height:23px;border-radius:50%;font-size:13px;font-weight:650;
+    background:var(--accbg);color:var(--acc)
+  }
+  #wiz .as-help .local-steps+.gf{font-size:13px;color:var(--mute);line-height:1.6}
+  #wiz .as-help .setup-line{gap:6px 8px}
+  #wiz .as-help .assist-links{font-size:12px}
+  #wiz .as-help .adv{margin-top:10px}
+  #wiz .wz .as-side [data-picker],.cad-paste .as-side [data-picker]{margin:0}
+  .as-side [data-picker] .as-state{font-size:12px;gap:6px}
+  .as-side [data-picker] .as-retry{font-size:12px;padding:3px 0;min-height:23px}
+  .as-side [data-picker] .as-search{gap:6px}
+  .as-side [data-picker] .as-query{padding:0 8px;gap:5px}
+  .as-side [data-picker] .as-query input[type=search]{font-size:13px}
+  .as-side [data-picker] button.as-generic{padding:4px 8px;font-size:13px}
+  .as-side [data-picker] .as-pins{grid-template-columns:minmax(0,1fr);gap:6px;margin-top:10px}
+  .as-side [data-picker] button.as-pin{
+    flex-direction:row;align-items:center;gap:3px 6px;flex-wrap:wrap;min-height:42px;
+    padding:9px 10px;border-radius:9px
+  }
+  .as-side [data-picker] .as-pin small{font-size:12px;gap:4px}
+  .as-side [data-picker] .as-pin b{font-size:14px}
+  .as-side [data-picker] .as-local{margin-top:12px;gap:5px 6px}
+  .as-side [data-picker] .as-local .as-label{width:100%;margin:0 0 2px}
+  .as-side [data-picker] .as-local button.as-tool{font-size:13px;min-height:29px;padding:4px 8px}
+  .as-side [data-picker] .as-local .as-tool small{font-size:11px}
+  .as-side [data-picker] .as-results{grid-template-columns:1fr}
+  dialog.cad-paste{width:min(900px,95vw);overflow:hidden}
+  dialog.cad-paste[open]:has([data-p=work]:not([hidden])){width:min(900px,95vw);height:min(656px,calc(100dvh - 74px));max-height:calc(100dvh - 74px)}
+  dialog.cad-paste[open] .pBody:has([data-p=work]:not([hidden])){
+    display:flex;flex-direction:column;min-height:0;flex:1;overflow:hidden;padding:14px 0 0
+  }
+  dialog.cad-paste .pBody>.pRow{padding-inline:21px;flex:none}
+  dialog.cad-paste .pBody>progress{width:calc(100% - 42px);margin:6px 21px 12px;flex:none}
+  dialog.cad-paste [data-p=work]{
+    display:grid;grid-template-columns:var(--list-width,268px) minmax(0,1fr);
+    grid-template-rows:minmax(0,1fr);min-height:0;flex:1
+  }
+  dialog.cad-paste .as-side{padding:0 16px 15px 20px;border-right:1px solid var(--pl)}
+  dialog.cad-paste .pTask{padding:0 20px 12px}
+  dialog.cad-paste [data-p=toolname]{font-size:17px;line-height:1.4}
+  dialog.cad-paste [data-p=notice],dialog.cad-paste [data-p=error]{margin:5px 20px;max-height:65px;overflow:auto;flex:none}
+  dialog.cad-paste [data-p=notice]:empty{display:none}
+  dialog.cad-paste .pNotice{margin:9px 0}
+  dialog.cad-paste .pBar{padding:12px 21px}
+  dialog.cad-paste .pTop{padding:13px 21px}
+  dialog.cad-paste .pBody>[data-p=work][hidden]~[data-p=notice]{max-height:none}
+}
+@media (min-width:760px) and (min-height:490px) and (max-height:690px){
+  #wiz .wz[data-step="1"]{height:calc(100dvh - 64px)}
+  #wiz .as-help .local-steps{margin-block:14px}
+  #wiz .as-help .local-steps li+li{margin-top:10px}
+  #wiz .as-help .assist-model{margin-top:12px;padding:9px 12px}
+  #wiz .wz .as-side,#wiz .as-help{padding:14px 16px}
+  #wiz .as-help .as-title{font-size:18px;margin-bottom:10px}
+  #wiz .as-help .assist-model{margin:10px 0 9px;padding-bottom:8px}
+  #wiz .as-help .assist-steps{margin-block:8px}
+  #wiz .as-help .assist-steps li+li{margin-top:4px}
+  .as-side [data-picker] button.as-pin{min-height:38px;padding:7px 9px}
+  dialog.cad-paste .pBar,dialog.cad-paste .pTop{padding-block:8px}
+  dialog.cad-paste[open] .pBody:has([data-p=work]:not([hidden])){padding-top:8px}
+  dialog.cad-paste .pBody>progress{margin-block:4px 9px}
+  dialog.cad-paste .pTask>p{margin-block:5px}
+  dialog.cad-paste .pStep{margin:7px 0 4px}
+  dialog.cad-paste .pNotice{margin:6px 0;padding:7px 10px}
+}
+
+
+#conn.by-files{color:var(--acc);background:var(--accbg);border-color:color-mix(in srgb,var(--acc) 22%,var(--line))}
+#conn.by-files .dotc{background:var(--acc)}
+dialog.cad-paste .pSwitch{justify-content:space-between;gap:6px;margin:0 0 6px}
+dialog.cad-paste .pSwitch button[data-p=switch]{
+  padding:2px 4px;min-height:28px;border-color:transparent;color:var(--pa);background:none;
+  font-size:13px;white-space:nowrap
+}
+dialog.cad-paste .pSwitch button[data-p=switch]:hover{border-color:transparent;text-decoration:underline;text-underline-offset:4px}
+dialog.cad-paste .pSwitch [data-p=toolname]{font-size:16px;max-width:100%;overflow-wrap:anywhere}
+dialog.cad-paste:not(.choosing)[open]:has([data-p=work]:not([hidden])){width:min(620px,94vw);height:fit-content;min-height:0}
+dialog.cad-paste:not(.choosing) [data-p=work]{display:block;overflow:visible}
+dialog.cad-paste:not(.choosing)[open] .pBody:has([data-p=work]:not([hidden])){display:block;flex:0 1 auto;overflow:auto}
+dialog.cad-paste:not(.choosing) .pTask{overflow:visible}
+dialog.cad-paste:not(.choosing) .pStep{margin-top:11px}
+@media(min-width:760px) and (min-height:490px){
+  dialog.cad-paste:not(.choosing) .pTask{padding-bottom:5px}
+}
+@media(min-width:760px) and (min-height:490px) and (max-height:670px){
+  dialog.cad-paste:not(.choosing) .pTask{padding-bottom:2px}
+  dialog.cad-paste:not(.choosing) .pTask [data-p=model]{line-height:1.5}
+  dialog.cad-paste:not(.choosing) .pTask [data-p=tip]{line-height:1.5}
+}
+@media (max-width:759px){
+  dialog.cad-paste .pSwitch [data-p=toolname]{font-size:14px}
+  dialog.cad-paste .pSwitch{margin-top:3px}
+}

@@ -1,0 +1,10 @@
+/* 仅在有 CAD 格式符的词条显示。 */
+.format-mark{display:inline-block;white-space:nowrap;padding:1px 4px;border-radius:5px;background:#eee8ff;color:#5920ae;font-weight:600;font-size:.85em}
+button.format-mark{padding:2px 7px;font-size:13px;cursor:pointer;border:1px solid #bca5ea}
+button.format-mark:hover,button.format-mark:focus-visible{background:#5920ae;color:white}
+.slot-actions{display:inline-flex;align-items:center;flex-wrap:wrap;gap:5px;font-size:13px;line-height:1.4;color:var(--mute,var(--sub));margin:2px 0}
+td .slot-actions{font-size:12px;margin-top:4px}
+.lbl .slot-actions{margin-left:8px}
+[data-theme=dark] .format-mark{background:#41305e;color:#e6d6ff}
+[data-theme=dark] button.format-mark{border-color:#8c70b8}
+[data-theme=dark] button.format-mark:hover,[data-theme=dark] button.format-mark:focus-visible{background:#744fc4;color:white}

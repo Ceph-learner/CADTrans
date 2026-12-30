@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CADTrans 图纸翻译 · 快速上手</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#24212e;--muted:#5c576b;--line:#e6e2ec;--violet:#6e3ebb}
+body{margin:0;color:var(--ink);font:16px/1.65 "Microsoft YaHei UI","Microsoft YaHei","PingFang SC",sans-serif;background:#f4f2f8}
+main{max-width:850px;margin:26px auto;background:white;border:1px solid var(--line);border-radius:24px;box-shadow:0 16px 48px #3426550a;overflow:hidden}
+header{padding:28px 38px 24px;background:radial-gradient(ellipse at 85% 15%,#eee7ff,transparent 65%),linear-gradient(120deg,#f5f2ff,#fafcff);border-bottom:1px solid var(--line)}
+.top{display:flex;align-items:center;gap:9px;font-size:15px;letter-spacing:.3px;font-weight:650;color:#413357}
+.top small{font-size:.85em;color:var(--muted);font-weight:400}
+button{background:white;color:var(--violet);border:1px solid #c8b8e2;border-radius:10px;padding:6px 15px;font:inherit;font-size:.9em;cursor:pointer;margin-left:auto}
+button:hover{background:#f6f1ff}
+h1,h2,p,ol,li,h3{margin:0;padding:0}
+h1{font-size:1.9em;line-height:1.25;margin:14px 0 7px;letter-spacing:.02em}
+header p,footer p,.tip{color:var(--muted);font-size:.93em}
+ol{padding:0 38px;list-style:none}
+li{position:relative;padding:18px 0 18px 45px;border-bottom:1px solid var(--line);break-inside:avoid}
+li:last-child{border-bottom:none}
+.n{position:absolute;left:0;top:18px;border:1px solid #d8c8ee;color:var(--violet);background:#f4effd;border-radius:10px;width:31px;height:31px;font:bold 17px/29px "Segoe UI",sans-serif;text-align:center}
+h2{font-size:1.18em;margin-bottom:5px}
+strong{color:#54279e;font-weight:650;white-space:nowrap}
+p+p{margin-top:5px}
+.note{padding:10px 16px;margin-top:10px;background:#f7f6fa;border-left:3px solid #aa8cdb;border-radius:0 10px 10px 0;font-size:.92em;color:#42394f}
+kbd{white-space:nowrap;border:1px solid #dcd8e6;border-bottom-width:2px;border-radius:5px;padding:0 5px;background:white;color:#45365b;font:600 .93em/1.35 "Segoe UI",sans-serif}
+footer{padding:17px 38px 23px;background:#faf9fc;border-top:1px solid var(--line);break-inside:avoid}
+h3{font-size:1em;margin-bottom:4px}
+@media screen and (max-width:880px){main{margin:0;border:0;border-radius:0}header,ol,footer{padding-left:5vw;padding-right:5vw}}
+@media screen and (max-width:550px){body{font-size:15px}.top small{display:none}li{padding-left:0}.n{height:27px;width:27px;font-size:15px;line-height:25px}h2{padding-left:36px}}
+@page{size:A4;margin:13mm 14mm}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  main,body{margin:0;border:none;box-shadow:none;background:white;max-width:none;overflow:visible}
+  body{font-size:10.5pt;line-height:1.49}
+  main{border-radius:0}
+  header{padding:4mm 5mm;border-radius:4mm}
+  .top{font-size:10pt}button{display:none}
+  h1{font-size:19pt;margin:2.5mm 0 .8mm}
+  ol{padding:0 2mm}
+  li{padding:3.2mm 0 3.2mm 10.5mm}
+  .n{top:3.2mm;height:7.6mm;width:7.6mm;line-height:7.1mm;border-radius:2.5mm}
+  .note{padding:2.5mm 3.5mm;margin-top:2mm}
+  footer{padding:3mm 5mm;border-radius:3mm}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="top">
+    <!--brand--><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
+  <title>CADTrans 图纸翻译</title>
+  <defs>
+    <linearGradient id="paper" x1=".12" x2=".85" y1="0" y2="1">
+      <stop stop-color="#7055ef"/>
+      <stop offset="1" stop-color="#4930bd"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="62" height="62" rx="14" fill="url(#paper)"/>
+  <path fill="#fff" d="M9 28C9 18 16 11 26 11H42V21H27Q19 21 19 29V35Q19 43 27 43H30V53H26C16 53 9 46 9 36Z"/>
+  <path fill="#bab1ff" d="M42 11L52 21H42Z"/>
+  <path fill="#a8f8eb" d="M25 26H54V36H45V53H35V36H25Z"/>
+</svg><!--/brand-->
+    CADTrans <small>图纸翻译 · 1.1.9</small>
+    <button type="button" onclick="window.print()">打印 A4</button>
+  </div>
+  <h1>第一张 DWG 怎么翻译？</h1>
+  <p>本机需安装 AutoCAD。使用助手前，请确认图纸文字和术语允许交给所选服务。</p>
+</header>
+<ol>
+  <li>
+    <span class="n">1</span>
+    <h2>自选安装位置，先用样图试一次</h2>
+    <p>双击 Setup。首次可以选位置，升级会沿用原目录。原来用便携版的同事，可勾选导入旧数据，选旧程序目录或 <b>CADTrans_data</b>。</p>
+    <p class="tip">点<strong>「用样图试一遍」</strong>练习第 4、5 步。弹窗点 × 关闭，点「窗口」移到副屏或恢复布局。</p>
+  </li>
+  <li>
+    <span class="n">2</span>
+    <h2>等自动扫描完成，点你常用的助手</h2>
+    <p>向导会先查找本机助手。点 <strong>WorkBuddy</strong>、<strong>豆包</strong>、<strong>Codex</strong> 或 <strong>DeepSeek Harness</strong> 看教程。其他工具可以搜名称或拼音。没搜到就点「通用助手」。</p>
+    <p><b>本机任务</b>点「使用这个助手」。<b>连接器</b>只需设置并测试一次。以后沿用，想换时点「切换助手」。</p>
+    <div class="note"><b>不用助手？</b> 选「只用词库」，未命中的词可手动补译。单位已有接口可选「直连翻译服务」。这两种方式都在导入后点「开始翻译」。</div>
+  </li>
+  <li>
+    <span class="n">3</span>
+    <h2>放入 DWG，核对翻译方向和输出位置</h2>
+    <p><b>本机任务</b>点<strong>「复制任务指令」</strong>，粘贴给助手。只授权本次任务文件夹。豆包电脑版选「工作任务 → 本地电脑 → 操作电脑」。完成后回软件点「导入并校对」。退出后可在历史里继续。</p>
+    <p><b>连接器</b>点<strong>「复制翻译指令」</strong>，在助手里按 <kbd>Ctrl + V</kbd> 粘贴发送，回软件看进度。若暂停，先看助手是否等你确认，必要时点「复制续译指令」发给助手。</p>
+  </li>
+  <li>
+    <span class="n">4</span>
+    <h2>先校对，再生成新图</h2>
+    <p>在「审阅」先查未翻译项、设备编号、端子号、数值和单位。遇到 <b>⟦0⟧</b> 一类格式符，按原顺序各保留一次。缺少时点格式符即可插入。</p>
+    <p>点<strong>「保存校对」</strong>或按 <kbd>Ctrl + S</kbd>。下次从右上角时钟里的「历史任务」继续。校对完点<strong>「确认生成 DWG」</strong>，原图保留。</p>
+  </li>
+  <li>
+    <span class="n">5</span>
+    <h2>打开新图，检查后再交付</h2>
+    <p>打开 Excel<strong>「需手调」</strong>，按图纸筛选，先核文字和参数，再查空间和表格。圈号对应 R 编号，无圈按坐标或行列找。未通过复检请逐张核对。</p>
+    <p>用 AutoCAD 查压线和遮挡，看打印预览。保存并关图后点「另存无标记副本」。</p>
+    <p>成果默认在程序旁的「翻译输出」。只发核对过的文件。重新生成不含 CAD 中的手动修改。</p>
+    <p class="tip">删历史会清掉校对稿，默认保留成果。要清理练习图，先核对时间和文件名，再勾选移到回收站。</p>
+  </li>
+</ol>
+<footer>
+  <h3>主窗口的 × 会收进托盘，怎样完全退出？</h3>
+  <p>再打开快捷方式就能回到原窗口。升级前先保存校对，等任务结束，右键托盘图标选「退出软件」，也可从「设置 → 关于与帮助」退出。完全退出已连接的助手，再双击新版 Setup。</p>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+{
+  "RT_GROUP_ICON": {"#1": {"0000": "../app.ico"}},
+  "RT_MANIFEST": {"#1": {"0409": {}}},
+  "RT_VERSION": {"#1": {"0804": {
+    "info": {"0804": {
+      "FileDescription": "CADTrans 图纸翻译",
+      "InternalName": "CADTrans",
+      "OriginalFilename": "CADTrans.exe",
+      "ProductName": "CADTrans 图纸翻译"
+    }}
+  }}}
+}

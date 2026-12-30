@@ -1,0 +1,53 @@
+name: CADTrans CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Vet, Test & Cross-Compile
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Go vet (Linux)
+        run: go vet ./...
+
+      - name: Go vet (Windows amd64)
+        run: GOOS=windows GOARCH=amd64 go vet ./...
+
+      - name: Run Go tests
+        run: go test -count=1 ./...
+
+      - name: Check embedded web assets and assistant guides
+        run: python3 -B scripts/check_web.py
+
+      - name: Verify public source and documentation
+        run: python3 -B scripts/check_public.py
+
+      - name: Cross-compile Windows amd64 binary (verify only)
+        env:
+          GOOS: windows
+          GOARCH: amd64
+        run: go build -trimpath -o "$RUNNER_TEMP/CADTrans-ci.exe" .

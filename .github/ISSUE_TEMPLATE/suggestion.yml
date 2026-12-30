@@ -1,0 +1,11 @@
+name: 改进建议
+description: 说说希望解决的具体操作或图纸场景
+title: "[建议] "
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: 希望简化哪一步
+      description: 请使用虚构例子描述目前做法和理想结果。不要贴实际项目资料或连接配置。
+    validations:
+      required: true
