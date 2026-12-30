@@ -1,0 +1,16 @@
+* text=auto eol=lf
+*.ico binary
+*.png binary
+*.woff binary
+*.syso binary
+*.jpg binary
+*.exe binary
+*.dll binary
+# Preserve the exact bytes of these two embedded resources.
+web/fonts/OpenMono-OFL.txt -text
+installer/sample/terms.tsv -text
+# Match the original Windows build inputs on checkout.
+go.mod text eol=crlf
+go.sum text eol=crlf
+proctext.go text eol=crlf
+sys_other.go text eol=crlf
